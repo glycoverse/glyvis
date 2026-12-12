@@ -3,7 +3,6 @@
 \name{plot_tsne}
 \alias{plot_tsne}
 \alias{plot_tsne.glystats_tsne_res}
-\alias{plot_tsne.glyexp_experiment}
 \alias{plot_tsne.SummarizedExperiment}
 \title{t-SNE Plot}
 \usage{
@@ -30,24 +29,6 @@ plot_tsne(
   ...,
   groups = NULL,
   group_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_tsne}{glyexp_experiment}(
-  x,
-  ...,
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
   label = FALSE,
   add_ellipse = FALSE,
   point_size = 2,

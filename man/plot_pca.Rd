@@ -3,7 +3,6 @@
 \name{plot_pca}
 \alias{plot_pca}
 \alias{plot_pca.glystats_pca_res}
-\alias{plot_pca.glyexp_experiment}
 \alias{plot_pca.SummarizedExperiment}
 \title{PCA Plot}
 \usage{
@@ -34,27 +33,6 @@ plot_pca(
   type = "individual",
   groups = NULL,
   group_col = NULL,
-  axes = c(1L, 2L),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_pca}{glyexp_experiment}(
-  x,
-  ...,
-  type = "individual",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
   axes = c(1L, 2L),
   label = FALSE,
   add_ellipse = FALSE,

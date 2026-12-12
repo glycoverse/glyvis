@@ -7,7 +7,6 @@
 #'
 #' @param x A [glyexp::GlycoproteomicSE()] with `glycan_structure`, `protein`,
 #'   and `protein_site` row annotations and `glycan_type = "N"` in metadata.
-#'   Glycomics, plain `SummarizedExperiment`, and legacy containers are rejected.
 #' @param weight Either `"equal"` (default), counting distinct combinations of
 #'   protein, site, and glycan structure, or `"abundance"`, summing linear-scale
 #'   glycoform abundances across all rows and samples. Duplicate measurements

@@ -100,51 +100,6 @@ plot_pca.glystats_pca_res <- function(
 #' @rdname plot_pca
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_pca()].
 #' @export
-plot_pca.glyexp_experiment <- function(
-  x,
-  ...,
-  type = "individual",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
-  axes = c(1L, 2L),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  pca_res <- rlang::exec(glystats::gly_pca, x, !!!stats_args)
-  .plot_pca(
-    pca_res,
-    type = type,
-    groups = groups,
-    group_col = group_col,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    axes = axes,
-    label = label,
-    add_ellipse = add_ellipse,
-    point_size = point_size,
-    alpha = alpha,
-    top_n = top_n
-  )
-}
-
-#' @rdname plot_pca
-#' @export
 plot_pca.SummarizedExperiment <- function(
   x,
   ...,

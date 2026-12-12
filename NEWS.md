@@ -1,5 +1,9 @@
 # glyvis (development version)
 
+## Breaking changes
+
+* Plotting functions and `fortify()` no longer accept `glyexp::experiment()` objects. Use a `SummarizedExperiment` for abundance plots and the corresponding `GlycomicSE` or `GlycoproteomicSE` class for glycan-specific plots. Read axis IDs from `.sample` and `.variable` in fortified data.
+
 ## New features
 
 * New `plot_bubble()` displays test significance and effect magnitudes from fitted glystats results. The ten smallest plotted p-values are shown by default; use `variables` to select fitted IDs without the default limit. Set-test results also support this plot through `autoplot()`. (#11)

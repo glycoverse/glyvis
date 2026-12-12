@@ -23,95 +23,13 @@
 #'   Boxplot options (`points`, `ncol`, `label_width`, `scales`) apply only to
 #'   `type = "boxplot"`.
 #'
-#'   For SE containers, `fortify()` returns `.sample` and `.variable`
+#'   `fortify()` returns `.sample` and `.variable`
 #'   axis identifiers and an abundance `value` column. Ordinary `sample` and
 #'   `variable` metadata are retained. Conflicting annotation names receive
 #'   numeric suffixes, with sample metadata preceding variable metadata.
 #'   Boxplot `group_col` always selects the original column in `colData()`.
-#'   Legacy experiment fortification retains `sample` and `variable` identifiers.
 #'
 #' @returns A `tidyplot` object, also inheriting from `ggplot`.
-#' @export
-autoplot.glyexp_experiment <- function(
-  object,
-  ...,
-  type = "heatmap",
-  group_col = "group",
-  log_transform = NULL,
-  scale = "row",
-  cluster_rows = TRUE,
-  cluster_cols = TRUE,
-  row_cluster_tree = TRUE,
-  col_cluster_tree = TRUE,
-  show_rownames = FALSE,
-  show_colnames = NULL,
-  na_col = "grey90",
-  points = TRUE,
-  ncol = NULL,
-  label_width = 24,
-  scales = "free_y",
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  checkmate::assert_choice(type, c("heatmap", "boxplot"))
-  checkmate::assert_string(group_col)
-  plot_args <- switch(
-    type,
-    heatmap = list(
-      scale = scale,
-      cluster_rows = cluster_rows,
-      cluster_cols = cluster_cols,
-      row_cluster_tree = row_cluster_tree,
-      col_cluster_tree = col_cluster_tree,
-      show_rownames = show_rownames,
-      show_colnames = show_colnames,
-      na_col = na_col
-    ),
-    boxplot = list(
-      points = points,
-      ncol = ncol,
-      label_width = label_width,
-      scales = scales
-    )
-  )
-  switch(
-    type,
-    heatmap = rlang::exec(
-      .plot_exp_heatmap,
-      object,
-      ...,
-      title = title,
-      width = width,
-      height = height,
-      fontsize = fontsize,
-      family = family,
-      palette = palette,
-      log_transform = log_transform,
-      !!!plot_args
-    ),
-    boxplot = rlang::exec(
-      .plot_exp_boxplot,
-      object,
-      group_col,
-      ...,
-      title = title,
-      width = width,
-      height = height,
-      fontsize = fontsize,
-      family = family,
-      palette = palette,
-      log_transform = log_transform,
-      !!!plot_args
-    )
-  )
-}
-
-#' @rdname autoplot.glyexp_experiment
 #' @export
 autoplot.SummarizedExperiment <- function(
   object,
@@ -190,11 +108,6 @@ autoplot.SummarizedExperiment <- function(
       !!!plot_args
     )
   )
-}
-
-#' @export
-fortify.glyexp_experiment <- function(model, data, ...) {
-  .fortify_experiment(model)
 }
 
 #' @export

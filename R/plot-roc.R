@@ -72,48 +72,6 @@ plot_roc.glystats_roc_res <- function(
 #' @rdname plot_roc
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_roc()].
 #' @export
-plot_roc.glyexp_experiment <- function(
-  x,
-  ...,
-  type = "roc",
-  auc_cutoff = 0.5,
-  stats_args = list(),
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  checkmate::assert_choice(type, c("dotplot", "roc"))
-  checkmate::assert_number(auc_cutoff, lower = 0, upper = 1)
-  if (nrow(x) > 10) {
-    cli::cli_abort(c(
-      "Number of variables must be less than or equal to 10.",
-      "x" = "Current number of variables: {.val {nrow(x)}}",
-      "i" = "Try to filter the experiment before plotting."
-    ))
-  }
-  roc_res <- rlang::exec(glystats::gly_roc, x, !!!stats_args)
-  .plot_roc(
-    roc_res,
-    type = type,
-    auc_cutoff = auc_cutoff,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    top_n = top_n
-  )
-}
-
-#' @rdname plot_roc
-#' @export
 plot_roc.SummarizedExperiment <- function(
   x,
   ...,

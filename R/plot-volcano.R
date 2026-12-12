@@ -61,60 +61,6 @@ plot_volcano <- function(
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_ttest()],
 #'   [glystats::gly_wilcox()], or [glystats::gly_limma()].
 #' @export
-plot_volcano.glyexp_experiment <- function(
-  x,
-  ...,
-  log2fc_cutoff = 1,
-  p_cutoff = 0.05,
-  p_col = "p_adj",
-  test = "limma",
-  stats_args = list(),
-  label = FALSE,
-  point_size = 1.5,
-  alpha = 0.7,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL,
-  contrast = NULL
-) {
-  rlang::check_dots_empty()
-  checkmate::assert_choice(test, c("ttest", "wilcox", "limma"))
-
-  dea_res <- switch(
-    test,
-    "ttest" = rlang::exec(glystats::gly_ttest, x, !!!stats_args),
-    "wilcox" = rlang::exec(glystats::gly_wilcox, x, !!!stats_args),
-    "limma" = rlang::exec(glystats::gly_limma, x, !!!stats_args)
-  )
-  if (test != "limma" && !is.null(contrast)) {
-    cli::cli_abort("{.arg contrast} is only available for limma results.")
-  }
-  contrast_args <- if (test == "limma") list(contrast = contrast) else list()
-  rlang::exec(
-    plot_volcano,
-    dea_res,
-    !!!contrast_args,
-    log2fc_cutoff = log2fc_cutoff,
-    p_cutoff = p_cutoff,
-    p_col = p_col,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    label = label,
-    point_size = point_size,
-    alpha = alpha
-  )
-}
-
-#' @rdname plot_volcano
-#' @export
 plot_volcano.SummarizedExperiment <- function(
   x,
   ...,

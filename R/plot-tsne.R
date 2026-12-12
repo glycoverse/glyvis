@@ -85,45 +85,6 @@ plot_tsne.glystats_tsne_res <- function(
 #' @rdname plot_tsne
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_tsne()].
 #' @export
-plot_tsne.glyexp_experiment <- function(
-  x,
-  ...,
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  tsne_res <- rlang::exec(glystats::gly_tsne, x, !!!stats_args)
-  .plot_tsne(
-    tsne_res,
-    groups = groups,
-    group_col = group_col,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    label = label,
-    add_ellipse = add_ellipse,
-    point_size = point_size,
-    alpha = alpha
-  )
-}
-
-#' @rdname plot_tsne
-#' @export
 plot_tsne.SummarizedExperiment <- function(
   x,
   ...,

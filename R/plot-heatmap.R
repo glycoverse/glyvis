@@ -58,49 +58,6 @@ plot_heatmap <- function(
 
 #' @rdname plot_heatmap
 #' @export
-plot_heatmap.glyexp_experiment <- function(
-  x,
-  ...,
-  scale = "row",
-  cluster_rows = TRUE,
-  cluster_cols = TRUE,
-  row_cluster_tree = TRUE,
-  col_cluster_tree = TRUE,
-  show_rownames = FALSE,
-  show_colnames = NULL,
-  na_col = "grey90",
-  log_transform = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  .plot_exp_heatmap(
-    x,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    scale = scale,
-    cluster_rows = cluster_rows,
-    cluster_cols = cluster_cols,
-    row_cluster_tree = row_cluster_tree,
-    col_cluster_tree = col_cluster_tree,
-    show_rownames = show_rownames,
-    show_colnames = show_colnames,
-    na_col = na_col,
-    log_transform = log_transform
-  )
-}
-
-#' @rdname plot_heatmap
-#' @export
 plot_heatmap.SummarizedExperiment <- function(
   x,
   ...,
@@ -143,7 +100,7 @@ plot_heatmap.SummarizedExperiment <- function(
 }
 
 #' Internal function to plot heatmap
-#' @param exp A `glyexp_experiment` object.
+#' @param exp A `SummarizedExperiment` object.
 #' @inheritParams glyvis_plot_options
 #' @noRd
 .plot_exp_heatmap <- function(

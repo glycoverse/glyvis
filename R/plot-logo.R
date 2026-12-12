@@ -2,12 +2,7 @@
 #'
 #' Draw a logo plot for all glycosites.
 #' Positions with insufficient flanking amino acids will be padded with "X".
-#' Currently supported data types:
-#' - `SummarizedExperiment`: A [glyexp::GlycoproteomicSE()] or other compatible
-#'   glycoproteomics container.
-#'   Logo plot of glycosylation sites is plotted.
-#'
-#' @param x An object to be plotted.
+#' @param x A [glyexp::GlycoproteomicSE()] object.
 #' @param n_aa The number of amino acids to the left and right of the glycosylation site.
 #'   For example, if `n_aa = 5`, the resulting sequence will contain 11 amino acids.
 #' @param fasta The path to the FASTA file containing protein sequences.
@@ -38,39 +33,6 @@ plot_logo <- function(
 ) {
   rlang::check_dots_empty()
   UseMethod("plot_logo")
-}
-
-#' @rdname plot_logo
-#' @export
-plot_logo.glyexp_experiment <- function(
-  x,
-  ...,
-  n_aa = 5L,
-  fasta = NULL,
-  tax_id = 9606L,
-  logo_args = list(),
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  .plot_exp_logo(
-    x,
-    n_aa,
-    fasta,
-    tax_id,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    logo_args = logo_args
-  )
 }
 
 #' @rdname plot_logo
@@ -107,7 +69,7 @@ plot_logo.GlycoproteomicSE <- function(
 }
 
 #' Internal function to plot logo plot
-#' @param exp A `glyexp_experiment` object.
+#' @param exp A `GlycoproteomicSE` object.
 #' @param n_aa The number of amino acids to the left and right of the glycosylation site.
 #'   For example, if `n_aa = 5`, the resulting sequence will contain 11 amino acids.
 #' @param fasta The path to the FASTA file containing protein sequences.
@@ -130,14 +92,6 @@ plot_logo.GlycoproteomicSE <- function(
   checkmate::assert_integerish(n_aa, len = 1, lower = 0)
   checkmate::assert_string(fasta, null.ok = TRUE)
   checkmate::assert_integerish(tax_id, len = 1, lower = 1)
-  if (inherits(exp, "glyexp_experiment")) {
-    .assert_exp_type(exp, "glycoproteomics")
-  } else if (!methods::is(exp, "GlycoproteomicSE")) {
-    cli::cli_abort(
-      "{.arg exp} must be a {.cls glyexp_experiment} or {.cls GlycoproteomicSE} object."
-    )
-  }
-
   var_info <- .get_var_info(exp)
   if (!"site_sequence" %in% colnames(var_info)) {
     if (is.null(fasta)) {
@@ -229,11 +183,7 @@ plot_logo.GlycoproteomicSE <- function(
     var_info$protein_site,
     ~ .build_site_seq(seq_map[[.x]], .y, n_aa, .x)
   )
-  if (methods::is(exp, "SummarizedExperiment")) {
-    SummarizedExperiment::rowData(exp)$site_sequence <- site_sequence
-  } else {
-    exp$var_info$site_sequence <- site_sequence
-  }
+  SummarizedExperiment::rowData(exp)$site_sequence <- site_sequence
   exp
 }
 

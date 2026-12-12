@@ -2,7 +2,6 @@
 % Please edit documentation in R/plot-volcano.R
 \name{plot_volcano}
 \alias{plot_volcano}
-\alias{plot_volcano.glyexp_experiment}
 \alias{plot_volcano.SummarizedExperiment}
 \alias{plot_volcano.glystats_ttest_res}
 \alias{plot_volcano.glystats_wilcox_res}
@@ -26,26 +25,6 @@ plot_volcano(
   palette = NULL,
   test = "limma",
   stats_args = list(),
-  contrast = NULL
-)
-
-\method{plot_volcano}{glyexp_experiment}(
-  x,
-  ...,
-  log2fc_cutoff = 1,
-  p_cutoff = 0.05,
-  p_col = "p_adj",
-  test = "limma",
-  stats_args = list(),
-  label = FALSE,
-  point_size = 1.5,
-  alpha = 0.7,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL,
   contrast = NULL
 )
 

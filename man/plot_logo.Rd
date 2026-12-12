@@ -2,26 +2,10 @@
 % Please edit documentation in R/plot-logo.R
 \name{plot_logo}
 \alias{plot_logo}
-\alias{plot_logo.glyexp_experiment}
 \alias{plot_logo.GlycoproteomicSE}
 \title{Logo Plot}
 \usage{
 plot_logo(
-  x,
-  ...,
-  n_aa = 5L,
-  fasta = NULL,
-  tax_id = 9606L,
-  logo_args = list(),
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_logo}{glyexp_experiment}(
   x,
   ...,
   n_aa = 5L,
@@ -52,7 +36,7 @@ plot_logo(
 )
 }
 \arguments{
-\item{x}{An object to be plotted.}
+\item{x}{A \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
@@ -93,10 +77,4 @@ A \code{tidyplot} object, also inheriting from \code{ggplot}.
 \description{
 Draw a logo plot for all glycosites.
 Positions with insufficient flanking amino acids will be padded with "X".
-Currently supported data types:
-\itemize{
-\item \code{SummarizedExperiment}: A \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} or other compatible
-glycoproteomics container.
-Logo plot of glycosylation sites is plotted.
-}
 }
