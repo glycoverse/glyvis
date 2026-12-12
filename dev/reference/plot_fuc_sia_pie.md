@@ -26,9 +26,8 @@ plot_fuc_sia_pie(
   [`glyexp::GlycomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycomicSE.html)
   or
   [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
-  with `glycan_composition` row annotations. Legacy `glyexp_experiment`
-  objects are also supported. No structure or glycan-type metadata is
-  required.
+  with `glycan_composition` row annotations. No structure or glycan-type
+  metadata is required.
 
 - ...:
 

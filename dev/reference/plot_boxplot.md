@@ -30,24 +30,6 @@ plot_boxplot(
   variables = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_boxplot(
-  x,
-  ...,
-  group_col = "group",
-  ncol = NULL,
-  label_width = 24,
-  scales = "free_y",
-  log_transform = NULL,
-  points = TRUE,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_boxplot(
   x,
@@ -80,7 +62,8 @@ plot_boxplot(
 
 - group_col:
 
-  A character string specifying the column name in sample information
+  A character string specifying the column name in
+  [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
   that contains group labels. Default is "group".
 
 - ncol:

@@ -38,8 +38,7 @@ plot_sites_per_protein(
 
   A
   [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
-  object. Other containers, including plain `SummarizedExperiment` and
-  legacy experiments, are not accepted.
+  object.
 
 - ...:
 

@@ -2,6 +2,15 @@
 
 ## glyvis (development version)
 
+### Breaking changes
+
+- Plotting functions and `fortify()` no longer accept
+  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  objects. Use a `SummarizedExperiment` for abundance plots and the
+  corresponding `GlycomicSE` or `GlycoproteomicSE` class for
+  glycan-specific plots. Read axis IDs from `.sample` and `.variable` in
+  fortified data. (#38)
+
 ### New features
 
 - New

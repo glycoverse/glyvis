@@ -65,8 +65,7 @@ plot_n_branch_bar(
   or
   [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
   with `glycan_structure` in its row annotations and `glycan_type = "N"`
-  in its metadata. Legacy `glyexp_experiment` objects are also
-  supported.
+  in its metadata.
 
 - ...:
 

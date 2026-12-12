@@ -28,7 +28,7 @@ plot_o_type_pie(
   or
   [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
   with `glycan_structure` row annotations and `glycan_type = "O"`
-  metadata. Legacy `glyexp_experiment` objects are also supported.
+  metadata.
 
 - ...:
 

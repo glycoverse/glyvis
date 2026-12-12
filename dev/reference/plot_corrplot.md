@@ -46,22 +46,6 @@ plot_corrplot(
   palette = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_corrplot(
-  x,
-  ...,
-  stats_args = list(),
-  label = FALSE,
-  digits = 2,
-  triangle = "lower",
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_corrplot(
   x,

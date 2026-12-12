@@ -14,33 +14,6 @@ plots:
 ## Usage
 
 ``` r
-# S3 method for class 'glyexp_experiment'
-autoplot(
-  object,
-  ...,
-  type = "heatmap",
-  group_col = "group",
-  log_transform = NULL,
-  scale = "row",
-  cluster_rows = TRUE,
-  cluster_cols = TRUE,
-  row_cluster_tree = TRUE,
-  col_cluster_tree = TRUE,
-  show_rownames = FALSE,
-  show_colnames = NULL,
-  na_col = "grey90",
-  points = TRUE,
-  ncol = NULL,
-  label_width = 24,
-  scales = "free_y",
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 autoplot(
   object,
@@ -187,14 +160,12 @@ Heatmap options (`scale`, `cluster_rows`, `cluster_cols`,
 options (`points`, `ncol`, `label_width`, `scales`) apply only to
 `type = "boxplot"`.
 
-For SE containers, `fortify()` returns `.sample` and `.variable` axis
-identifiers and an abundance `value` column. Ordinary `sample` and
-`variable` metadata are retained. Conflicting annotation names receive
-numeric suffixes, with sample metadata preceding variable metadata.
-Boxplot `group_col` always selects the original column in
+`fortify()` returns `.sample` and `.variable` axis identifiers and an
+abundance `value` column. Ordinary `sample` and `variable` metadata are
+retained. Conflicting annotation names receive numeric suffixes, with
+sample metadata preceding variable metadata. Boxplot `group_col` always
+selects the original column in
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html).
-Legacy experiment fortification retains `sample` and `variable`
-identifiers.
 
 ## See also
 

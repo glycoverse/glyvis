@@ -1,33 +1,11 @@
 # Logo Plot
 
 Draw a logo plot for all glycosites. Positions with insufficient
-flanking amino acids will be padded with "X". Currently supported data
-types:
-
-- `SummarizedExperiment`: A
-  [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
-  or other compatible glycoproteomics container. Logo plot of
-  glycosylation sites is plotted.
+flanking amino acids will be padded with "X".
 
 ## Usage
 
 ``` r
-plot_logo(
-  x,
-  ...,
-  n_aa = 5L,
-  fasta = NULL,
-  tax_id = 9606L,
-  logo_args = list(),
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-# S3 method for class 'glyexp_experiment'
 plot_logo(
   x,
   ...,
@@ -64,7 +42,9 @@ plot_logo(
 
 - x:
 
-  An object to be plotted.
+  A
+  [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
+  object.
 
 - ...:
 

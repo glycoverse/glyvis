@@ -56,27 +56,6 @@ plot_plsda(
   palette = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_plsda(
-  x,
-  ...,
-  type = "scores",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_plsda(
   x,
