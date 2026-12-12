@@ -27,7 +27,8 @@ Suggests:
     UniProt.ws,
     knitr,
     rmarkdown,
-    patchwork
+    patchwork,
+    methods
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -41,7 +42,6 @@ Imports:
     grid,
     glyexp (>= 0.20.0),
     magrittr,
-    methods,
     purrr,
     rlang,
     stringr,
