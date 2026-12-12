@@ -2,6 +2,8 @@
 
 ## glyvis (development version)
 
+## glyvis 0.10.0
+
 ### Breaking changes
 
 - Plotting functions and `fortify()` no longer accept
@@ -16,7 +18,7 @@
 - New
   [`plot_bubble()`](https://glycoverse.github.io/glyvis/dev/reference/plot_bubble.md)
   displays test significance and effect magnitudes from fitted glystats
-  results. The ten smallest plotted p-values are shown by default; use
+  results. The ten smallest plotted p-values are shown by default. Use
   `variables` to select fitted IDs without the default limit. Set-test
   results also support this plot through
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
