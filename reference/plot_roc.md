@@ -46,22 +46,6 @@ plot_roc(
   palette = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_roc(
-  x,
-  ...,
-  type = "roc",
-  auc_cutoff = 0.5,
-  stats_args = list(),
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_roc(
   x,

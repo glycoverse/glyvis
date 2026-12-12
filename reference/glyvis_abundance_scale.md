@@ -17,14 +17,13 @@ Abundance scales in boxplots and heatmaps
 
 [`plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.md),
 [`plot_heatmap()`](https://glycoverse.github.io/glyvis/reference/plot_heatmap.md),
-and the experiment-container
-[`autoplot.glyexp_experiment()`](https://glycoverse.github.io/glyvis/reference/autoplot.glyexp_experiment.md)
-methods read `S4Vectors::metadata(x)$scale` for `SummarizedExperiment`
-inputs or `x$meta_data$scale` for legacy `glyexp_experiment` inputs.
-Supported scales are `"raw"`, `"log"` (natural logarithm), `"log2"`,
-`"log10"`, and `"logx"` (logged coordinates without a known ordinary-log
-base, including centered log-ratios). Missing scale metadata is treated
-as `"raw"` for compatibility with older objects. An explicitly present
+and
+[`autoplot.SummarizedExperiment()`](https://glycoverse.github.io/glyvis/reference/autoplot.SummarizedExperiment.md)
+read `S4Vectors::metadata(x)$scale` from the container. Supported scales
+are `"raw"`, `"log"` (natural logarithm), `"log2"`, `"log10"`, and
+`"logx"` (logged coordinates without a known ordinary-log base,
+including centered log-ratios). Missing scale metadata is treated as
+`"raw"` for compatibility with older objects. An explicitly present
 invalid scale, including `NULL`, is an error. The scale is never
 inferred from numeric values or other metadata.
 

@@ -28,8 +28,7 @@ plot_top10_bar(
   A
   [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html)
   with `glycan_structure`, `protein`, and `protein_site` row annotations
-  and `glycan_type = "N"` in metadata. Glycomics, plain
-  `SummarizedExperiment`, and legacy containers are rejected.
+  and `glycan_type = "N"` in metadata.
 
 - ...:
 

@@ -46,27 +46,6 @@ plot_volcano(
   contrast = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_volcano(
-  x,
-  ...,
-  log2fc_cutoff = 1,
-  p_cutoff = 0.05,
-  p_col = "p_adj",
-  test = "limma",
-  stats_args = list(),
-  label = FALSE,
-  point_size = 1.5,
-  alpha = 0.7,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL,
-  contrast = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_volcano(
   x,

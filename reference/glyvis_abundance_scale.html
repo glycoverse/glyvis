@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glyvis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,10 +51,9 @@ for already logged values. This argument must be named after <code>...</code>.</
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code><a href="plot_boxplot.html">plot_boxplot()</a></code>, <code><a href="plot_heatmap.html">plot_heatmap()</a></code>, and the experiment-container
-<code><a href="autoplot.glyexp_experiment.html">autoplot.glyexp_experiment()</a></code> methods read <code>S4Vectors::metadata(x)$scale</code>
-for <code>SummarizedExperiment</code> inputs or <code>x$meta_data$scale</code> for legacy
-<code>glyexp_experiment</code> inputs. Supported scales are <code>"raw"</code>, <code>"log"</code> (natural
+    <p><code><a href="plot_boxplot.html">plot_boxplot()</a></code>, <code><a href="plot_heatmap.html">plot_heatmap()</a></code>, and <code><a href="autoplot.SummarizedExperiment.html">autoplot.SummarizedExperiment()</a></code>
+read <code>S4Vectors::metadata(x)$scale</code> from the container.
+Supported scales are <code>"raw"</code>, <code>"log"</code> (natural
 logarithm), <code>"log2"</code>, <code>"log10"</code>, and <code>"logx"</code> (logged coordinates without
 a known ordinary-log base, including centered log-ratios). Missing scale
 metadata is treated as <code>"raw"</code> for compatibility with older objects.

@@ -10,7 +10,7 @@
 <url><loc>https://glycoverse.github.io/glyvis/authors.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/index.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/news/index.html</loc></url>
-<url><loc>https://glycoverse.github.io/glyvis/reference/autoplot.glyexp_experiment.html</loc></url>
+<url><loc>https://glycoverse.github.io/glyvis/reference/autoplot.SummarizedExperiment.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/autoplot.glystats_anova_res.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/autoplot.glystats_cor_res.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/autoplot.glystats_cox_res.html</loc></url>
@@ -28,6 +28,7 @@
 <url><loc>https://glycoverse.github.io/glyvis/reference/glyvis_plot_options.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/index.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/plot_boxplot.html</loc></url>
+<url><loc>https://glycoverse.github.io/glyvis/reference/plot_bubble.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/plot_corrplot.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/plot_fuc_sia_pie.html</loc></url>
 <url><loc>https://glycoverse.github.io/glyvis/reference/plot_glycans_per_site.html</loc></url>

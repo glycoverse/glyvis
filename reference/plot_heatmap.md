@@ -33,27 +33,6 @@ plot_heatmap(
   palette = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_heatmap(
-  x,
-  ...,
-  scale = "row",
-  cluster_rows = TRUE,
-  cluster_cols = TRUE,
-  row_cluster_tree = TRUE,
-  col_cluster_tree = TRUE,
-  show_rownames = FALSE,
-  show_colnames = NULL,
-  na_col = "grey90",
-  log_transform = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_heatmap(
   x,

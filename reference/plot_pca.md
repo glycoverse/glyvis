@@ -57,28 +57,6 @@ plot_pca(
   palette = NULL
 )
 
-# S3 method for class 'glyexp_experiment'
-plot_pca(
-  x,
-  ...,
-  type = "individual",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
-  axes = c(1L, 2L),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
 # S3 method for class 'SummarizedExperiment'
 plot_pca(
   x,
