@@ -3,7 +3,6 @@
 \name{plot_plsda}
 \alias{plot_plsda}
 \alias{plot_plsda.glystats_plsda_res}
-\alias{plot_plsda.glyexp_experiment}
 \alias{plot_plsda.SummarizedExperiment}
 \title{PLS-DA Plot}
 \usage{
@@ -33,26 +32,6 @@ plot_plsda(
   type = "scores",
   groups = NULL,
   group_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_plsda}{glyexp_experiment}(
-  x,
-  ...,
-  type = "scores",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
   label = FALSE,
   add_ellipse = FALSE,
   point_size = 2,

@@ -1,3 +1,7 @@
+test_that("plot_logo requires a GlycoproteomicSE", {
+  expect_error(plot_logo(toy_se()), "no applicable method")
+})
+
 skip_on_ci()
 skip_on_cran()
 
@@ -39,12 +43,4 @@ test_that("plot_logo uses fetched sequences on the tidyplots canvas", {
   expect_equal(captured, list(n_aa = 5L, tax_id = 9606L))
   expect_s3_class(p, "tidyplot")
   vdiffr::expect_doppelganger("plot_logo_with_uniprot", p)
-})
-
-test_that("plot_logo fails when protein metadata is missing", {
-  # GlycoproteomicSE rejects this at assignment. Legacy containers can still
-  # lack the required column, so keep exercising the plotting guard on them.
-  exp <- test_gp_exp
-  exp$var_info$protein <- NULL
-  expect_error(plot_logo(exp), "protein")
 })

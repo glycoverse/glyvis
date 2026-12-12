@@ -18,8 +18,7 @@ plot_top10_bar(
 }
 \arguments{
 \item{x}{A \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} with \code{glycan_structure}, \code{protein},
-and \code{protein_site} row annotations and \code{glycan_type = "N"} in metadata.
-Glycomics, plain \code{SummarizedExperiment}, and legacy containers are rejected.}
+and \code{protein_site} row annotations and \code{glycan_type = "N"} in metadata.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 

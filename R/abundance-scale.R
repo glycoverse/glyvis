@@ -8,10 +8,9 @@
 #'   for already logged values. This argument must be named after `...`.
 #'
 #' @details
-#' [plot_boxplot()], [plot_heatmap()], and the experiment-container
-#' [autoplot.glyexp_experiment()] methods read `S4Vectors::metadata(x)$scale`
-#' for `SummarizedExperiment` inputs or `x$meta_data$scale` for legacy
-#' `glyexp_experiment` inputs. Supported scales are `"raw"`, `"log"` (natural
+#' [plot_boxplot()], [plot_heatmap()], and [autoplot.SummarizedExperiment()]
+#' read `S4Vectors::metadata(x)$scale` from the container.
+#' Supported scales are `"raw"`, `"log"` (natural
 #' logarithm), `"log2"`, `"log10"`, and `"logx"` (logged coordinates without
 #' a known ordinary-log base, including centered log-ratios). Missing scale
 #' metadata is treated as `"raw"` for compatibility with older objects.
@@ -60,11 +59,7 @@ NULL
     any.missing = FALSE,
     null.ok = TRUE
   )
-  meta <- if (methods::is(exp, "SummarizedExperiment")) {
-    S4Vectors::metadata(exp)
-  } else {
-    glyexp::get_meta_data(exp)
-  }
+  meta <- S4Vectors::metadata(exp)
   input_scale <- if ("scale" %in% names(meta)) meta[["scale"]] else "raw"
   if (
     !checkmate::test_choice(

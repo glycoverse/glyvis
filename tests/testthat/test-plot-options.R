@@ -56,10 +56,8 @@ test_that("plot-specific controls are discoverable on public entry points", {
       info = entry
     )
   }
-  for (cls in c("SummarizedExperiment", "glyexp_experiment")) {
-    entry <- paste0("autoplot.", cls)
-    expect_true(all(c(box, heat) %in% names(formals(get(entry, ns)))))
-  }
+  entry <- get("autoplot.SummarizedExperiment", ns)
+  expect_true(all(c(box, heat) %in% names(formals(entry))))
 })
 
 test_that("latent plot controls reach only the applicable plot types", {
@@ -116,50 +114,42 @@ test_that("latent plot controls reach only the applicable plot types", {
 })
 
 test_that("container controls survive dispatch for both heatmaps and boxplots", {
-  withr::local_options(lifecycle_verbosity = "quiet")
-  legacy <- legacy_toy_experiment()
-  se <- SummarizedExperiment::SummarizedExperiment(
-    assays = list(abundance = legacy$expr_mat),
-    colData = S4Vectors::DataFrame(group = legacy$sample_info$group)
-  )
-  for (object in list(legacy, se)) {
-    for (draw in list(plot_heatmap, ggplot2::autoplot)) {
-      p <- draw(
-        object,
-        log_transform = FALSE,
-        scale = "none",
-        cluster_rows = FALSE,
-        cluster_cols = FALSE,
-        show_rownames = TRUE,
-        show_colnames = TRUE,
-        na_col = "pink"
-      )
-      expect_equal(p$data$value, as.vector(legacy$expr_mat))
-      expect_equal(levels(p$data$sample), colnames(legacy$expr_mat))
-      expect_equal(p$scales$get_scales("fill")$na.value, "pink")
-    }
-    for (draw in list(plot_boxplot, function(x, ...) {
-      autoplot(x, type = "boxplot", ...)
-    })) {
-      p <- draw(
-        object,
-        log_transform = FALSE,
-        points = FALSE,
-        ncol = 2,
-        label_width = 1,
-        scales = "fixed"
-      )
-      expect_length(p$layers, 1)
-      expect_equal(p$facet$params$ncol, 2)
-      expect_equal(p$facet$params$free, list(x = FALSE, y = FALSE))
-    }
+  object <- toy_se()
+  for (draw in list(plot_heatmap, ggplot2::autoplot)) {
+    p <- draw(
+      object,
+      log_transform = FALSE,
+      scale = "none",
+      cluster_rows = FALSE,
+      cluster_cols = FALSE,
+      show_rownames = TRUE,
+      show_colnames = TRUE,
+      na_col = "pink"
+    )
+    expect_equal(p$data$value, as.vector(toy_matrix()))
+    expect_equal(levels(p$data$sample), colnames(toy_matrix()))
+    expect_equal(p$scales$get_scales("fill")$na.value, "pink")
+  }
+  for (draw in list(plot_boxplot, function(x, ...) {
+    autoplot(x, type = "boxplot", ...)
+  })) {
+    p <- draw(
+      object,
+      log_transform = FALSE,
+      points = FALSE,
+      ncol = 2,
+      label_width = 1,
+      scales = "fixed"
+    )
+    expect_length(p$layers, 1)
+    expect_equal(p$facet$params$ncol, 2)
+    expect_equal(p$facet$params$free, list(x = FALSE, y = FALSE))
   }
 })
 
 
 test_that("named facet controls retain their meaning", {
-  withr::local_options(lifecycle_verbosity = "quiet")
-  object <- legacy_toy_experiment()
+  object <- toy_se()
   p <- plot_boxplot(
     object,
     group_col = "group",

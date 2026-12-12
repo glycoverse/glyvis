@@ -3,7 +3,6 @@
 \name{plot_umap}
 \alias{plot_umap}
 \alias{plot_umap.glystats_umap_res}
-\alias{plot_umap.glyexp_experiment}
 \alias{plot_umap.SummarizedExperiment}
 \title{UMAP Plot}
 \usage{
@@ -30,24 +29,6 @@ plot_umap(
   ...,
   groups = NULL,
   group_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_umap}{glyexp_experiment}(
-  x,
-  ...,
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
   label = FALSE,
   add_ellipse = FALSE,
   point_size = 2,

@@ -2,7 +2,6 @@
 % Please edit documentation in R/plot-boxplot.R
 \name{plot_boxplot}
 \alias{plot_boxplot}
-\alias{plot_boxplot.glyexp_experiment}
 \alias{plot_boxplot.SummarizedExperiment}
 \title{Boxplot}
 \usage{
@@ -22,23 +21,6 @@ plot_boxplot(
   family = "sans",
   palette = NULL,
   variables = NULL
-)
-
-\method{plot_boxplot}{glyexp_experiment}(
-  x,
-  ...,
-  group_col = "group",
-  ncol = NULL,
-  label_width = 24,
-  scales = "free_y",
-  log_transform = NULL,
-  points = TRUE,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
 )
 
 \method{plot_boxplot}{SummarizedExperiment}(
@@ -64,7 +46,7 @@ plot_boxplot(
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
-\item{group_col}{A character string specifying the column name in sample information
+\item{group_col}{A character string specifying the column name in \code{colData()}
 that contains group labels. Default is "group".}
 
 \item{ncol}{Number of facet columns. \code{NULL} chooses up to three columns.}

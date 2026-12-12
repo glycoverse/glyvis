@@ -18,8 +18,7 @@ plot_fuc_sia_pie(
 }
 \arguments{
 \item{x}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} with
-\code{glycan_composition} row annotations. Legacy \code{glyexp_experiment} objects
-are also supported. No structure or glycan-type metadata is required.}
+\code{glycan_composition} row annotations. No structure or glycan-type metadata is required.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 

@@ -5,7 +5,7 @@
 #'
 #' @param x A [glyexp::GlycomicSE()] or [glyexp::GlycoproteomicSE()] with
 #'   `glycan_structure` in its row annotations and `glycan_type = "N"` in
-#'   its metadata. Legacy `glyexp_experiment` objects are also supported.
+#'   its metadata.
 #' @param weight Either `"equal"` (default) or `"abundance"`. Equal weighting
 #'   counts distinct glycan structures in glycomics, or distinct combinations
 #'   of `protein`, `protein_site`, and glycan structure in glycoproteomics.
@@ -276,21 +276,15 @@ plot_n_branch_bar <- function(
   )
   checkmate::assert_multi_class(
     x,
-    c("GlycomicSE", "GlycoproteomicSE", "glyexp_experiment")
+    c("GlycomicSE", "GlycoproteomicSE")
   )
-  legacy <- inherits(x, "glyexp_experiment")
-  meta <- if (legacy) glyexp::get_meta_data(x) else S4Vectors::metadata(x)
+  meta <- S4Vectors::metadata(x)
   if (!identical(meta$glycan_type, glycan_type)) {
     cli::cli_abort(
       "These plots require metadata {.code glycan_type = {glycan_type}}."
     )
   }
-  proteomics <- if (legacy) {
-    checkmate::assert_choice(meta$exp_type, c("glycomics", "glycoproteomics"))
-    meta$exp_type == "glycoproteomics"
-  } else {
-    methods::is(x, "GlycoproteomicSE")
-  }
+  proteomics <- glyexp::is_glycoproteomic_se(x)
   info <- .get_var_info(x)
   if (!nrow(info)) {
     cli::cli_abort("No eligible {description} structures remain.")

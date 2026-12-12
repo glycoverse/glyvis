@@ -3,8 +3,7 @@
 #' Classify glycans using only their composition and pool all samples.
 #'
 #' @param x A [glyexp::GlycomicSE()] or [glyexp::GlycoproteomicSE()] with
-#'   `glycan_composition` row annotations. Legacy `glyexp_experiment` objects
-#'   are also supported. No structure or glycan-type metadata is required.
+#'   `glycan_composition` row annotations. No structure or glycan-type metadata is required.
 #' @param weight Either `"equal"` (default) or `"abundance"`. Equal weighting
 #'   counts distinct compositions, or distinct combinations of `protein`,
 #'   `protein_site`, and composition for glycoproteomics. Abundance weighting
@@ -46,17 +45,11 @@ plot_fuc_sia_pie <- function(
   checkmate::assert_choice(weight, c("equal", "abundance"))
   checkmate::assert_multi_class(
     x,
-    c("GlycomicSE", "GlycoproteomicSE", "glyexp_experiment")
+    c("GlycomicSE", "GlycoproteomicSE")
   )
   rlang::check_installed("glyrepr", version = "1.2.0")
   info <- .get_var_info(x)
-  proteomics <- if (inherits(x, "glyexp_experiment")) {
-    meta <- glyexp::get_meta_data(x)
-    checkmate::assert_choice(meta$exp_type, c("glycomics", "glycoproteomics"))
-    meta$exp_type == "glycoproteomics"
-  } else {
-    methods::is(x, "GlycoproteomicSE")
-  }
+  proteomics <- glyexp::is_glycoproteomic_se(x)
   required <- c(
     "glycan_composition",
     if (proteomics) c("protein", "protein_site")

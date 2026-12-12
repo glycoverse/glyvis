@@ -43,45 +43,8 @@ plot_boxplot <- function(
 }
 
 #' @rdname plot_boxplot
-#' @param group_col A character string specifying the column name in sample information
+#' @param group_col A character string specifying the column name in `colData()`
 #'   that contains group labels. Default is "group".
-#' @export
-plot_boxplot.glyexp_experiment <- function(
-  x,
-  ...,
-  group_col = "group",
-  ncol = NULL,
-  label_width = 24,
-  scales = "free_y",
-  log_transform = NULL,
-  points = TRUE,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  .plot_exp_boxplot(
-    x,
-    group_col,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    points = points,
-    ncol = ncol,
-    label_width = label_width,
-    scales = scales,
-    log_transform = log_transform
-  )
-}
-
-#' @rdname plot_boxplot
 #' @param variables A character vector of row names to plot from a
 #'   `SummarizedExperiment`. `NULL` (the default) plots all rows. Names must
 #'   exist in `rownames(x)`. Matching rows retain their original order;
@@ -135,8 +98,8 @@ plot_boxplot.SummarizedExperiment <- function(
 }
 
 #' Internal function to plot boxplot
-#' @param exp A `glyexp_experiment` object.
-#' @param group_col A character string specifying the column name in sample information
+#' @param exp A `SummarizedExperiment` object.
+#' @param group_col A character string specifying the column name in `colData()`
 #'   that contains group labels. Default is "group".
 #' @inheritParams glyvis_plot_options
 #' @noRd
@@ -158,29 +121,20 @@ plot_boxplot.SummarizedExperiment <- function(
     ))
   }
 
-  # Check if the group column is in the sample information tibble.
-  is_se <- methods::is(exp, "SummarizedExperiment")
-  sample_info <- if (is_se) {
-    SummarizedExperiment::colData(exp)
-  } else {
-    .get_sample_info(exp)
-  }
+  sample_info <- SummarizedExperiment::colData(exp)
   if (!group_col %in% colnames(sample_info)) {
     cli::cli_abort(c(
-      "Can't find column {.field {group_col}} in the sample information tibble.",
+      "Can't find column {.field {group_col}} in `colData()`.",
       "i" = "Available columns: {.field {colnames(sample_info)}}"
     ))
   }
 
   transformation <- .resolve_plot_transformation(exp, log_transform)
   df <- .fortify_experiment(exp)
-  variable_col <- if (is_se) ".variable" else "variable"
-  if (is_se) {
-    # Select from colData before fortification repairs annotation collisions.
-    plot_group <- make.unique(c(names(df), ".plot_group"))[[ncol(df) + 1L]]
-    df[[plot_group]] <- rep(sample_info[[group_col]], times = nrow(exp))
-    group_col <- plot_group
-  }
+  # Select from colData before fortification repairs annotation collisions.
+  plot_group <- make.unique(c(names(df), ".plot_group"))[[ncol(df) + 1L]]
+  df[[plot_group]] <- rep(sample_info[[group_col]], times = nrow(exp))
+  group_col <- plot_group
   if (transformation$log_transform) {
     df$value <- log2(df$value + 1e-6)
   }
@@ -192,7 +146,7 @@ plot_boxplot.SummarizedExperiment <- function(
   .glyvis_boxplot(df, x = group_col, value = "value", group = group_col, ...) +
     labs(x = "Group", y = .abundance_label(transformation, boxplot = TRUE)) +
     facet_wrap(
-      vars(!!rlang::sym(variable_col)),
+      vars(!!rlang::sym(".variable")),
       scales = scales,
       ncol = ncol,
       labeller = as_labeller(function(x) .glyvis_wrap(x, label_width))

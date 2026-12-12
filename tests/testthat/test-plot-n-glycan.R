@@ -198,23 +198,6 @@ test_that("invalid inputs and unquantifiable abundance fail explicitly", {
   expect_error(plot_n_core_pie(x), "Missing row annotations")
 })
 
-test_that("legacy containers retain the same weighting semantics", {
-  x <- n_plot_fixture(n_plot_structures()[c("bare", "fuc")])
-  legacy <- structure(
-    list(
-      expr_mat = SummarizedExperiment::assay(x),
-      var_info = tibble::as_tibble(SummarizedExperiment::rowData(x)),
-      sample_info = tibble::tibble(sample = colnames(x)),
-      meta_data = list(exp_type = "glycomics", glycan_type = "N", scale = "raw")
-    ),
-    class = "glyexp_experiment"
-  )
-  expect_equal(
-    suppressWarnings(plot_n_core_pie(legacy))$data$value,
-    plot_n_core_pie(x)$data$value
-  )
-})
-
 test_that("plots build with cartoons, zero categories, and common styling", {
   withr::local_pdf(file = tempfile(fileext = ".pdf"))
   x <- n_plot_fixture(n_plot_structures()[c("bare", "mixed")])

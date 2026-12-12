@@ -3,8 +3,7 @@
 #' Draw single-colour bar plots with fixed bins `1`, `2`, `3`, `4`, `5`,
 #' `6`, `7`, and `>=8`, pooling the annotations across all samples.
 #'
-#' @param x A [glyexp::GlycoproteomicSE()] object. Other containers, including
-#'   plain `SummarizedExperiment` and legacy experiments, are not accepted.
+#' @param x A [glyexp::GlycoproteomicSE()] object.
 #' @param weight Either `"equal"` (default), counting sites or proteins in each
 #'   bin, or `"abundance"`, summing their glycoform abundances over all rows and
 #'   samples with [glydet::wsum()]. Abundance weighting requires non-negative,

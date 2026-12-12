@@ -31,8 +31,7 @@ plot_sites_per_protein(
 )
 }
 \arguments{
-\item{x}{A \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object. Other containers, including
-plain \code{SummarizedExperiment} and legacy experiments, are not accepted.}
+\item{x}{A \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} object.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 

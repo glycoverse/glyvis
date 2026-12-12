@@ -1,6 +1,8 @@
 # Helper functions for glyvis tests
 
-test_gp_se <- glyexp::as_glycoproteomic_se(test_gp_exp)
+test_gp_se <- glyexp::as_glycoproteomic_se(
+  readRDS(testthat::test_path("fixtures", "test_gp_se.rds"))
+)
 
 subset_test_gp_se <- function(
   exp = test_gp_se,

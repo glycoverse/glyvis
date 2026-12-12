@@ -101,51 +101,6 @@ plot_oplsda.glystats_oplsda_res <- function(
 #' @rdname plot_oplsda
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_oplsda()].
 #' @export
-plot_oplsda.glyexp_experiment <- function(
-  x,
-  ...,
-  type = "scores",
-  y_type = "o1",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  oplsda_res <- rlang::exec(glystats::gly_oplsda, x, !!!stats_args)
-  .plot_oplsda(
-    oplsda_res,
-    type,
-    y_type,
-    groups,
-    group_col,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    label = label,
-    add_ellipse = add_ellipse,
-    point_size = point_size,
-    alpha = alpha,
-    top_n = top_n
-  )
-}
-
-#' @rdname plot_oplsda
-#' @export
 plot_oplsda.SummarizedExperiment <- function(
   x,
   ...,

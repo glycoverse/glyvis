@@ -58,7 +58,7 @@ plot_n_branch_bar(
 \arguments{
 \item{x}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} with
 \code{glycan_structure} in its row annotations and \code{glycan_type = "N"} in
-its metadata. Legacy \code{glyexp_experiment} objects are also supported.}
+its metadata.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 

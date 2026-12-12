@@ -3,7 +3,6 @@
 \name{plot_oplsda}
 \alias{plot_oplsda}
 \alias{plot_oplsda.glystats_oplsda_res}
-\alias{plot_oplsda.glyexp_experiment}
 \alias{plot_oplsda.SummarizedExperiment}
 \title{OPLS-DA Plot}
 \usage{
@@ -35,27 +34,6 @@ plot_oplsda(
   y_type = "o1",
   groups = NULL,
   group_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_oplsda}{glyexp_experiment}(
-  x,
-  ...,
-  type = "scores",
-  y_type = "o1",
-  groups = NULL,
-  group_col = NULL,
-  stats_args = list(),
   label = FALSE,
   add_ellipse = FALSE,
   point_size = 2,

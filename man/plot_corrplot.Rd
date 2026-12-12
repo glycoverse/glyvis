@@ -3,7 +3,6 @@
 \name{plot_corrplot}
 \alias{plot_corrplot}
 \alias{plot_corrplot.glystats_cor_res}
-\alias{plot_corrplot.glyexp_experiment}
 \alias{plot_corrplot.SummarizedExperiment}
 \title{Correlation Plot}
 \usage{
@@ -25,21 +24,6 @@ plot_corrplot(
 \method{plot_corrplot}{glystats_cor_res}(
   x,
   ...,
-  label = FALSE,
-  digits = 2,
-  triangle = "lower",
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_corrplot}{glyexp_experiment}(
-  x,
-  ...,
-  stats_args = list(),
   label = FALSE,
   digits = 2,
   triangle = "lower",

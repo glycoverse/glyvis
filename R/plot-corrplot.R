@@ -69,39 +69,6 @@ plot_corrplot.glystats_cor_res <- function(
 #' @rdname plot_corrplot
 #' @param stats_args A list of keyword arguments to pass to [glystats::gly_cor()].
 #' @export
-plot_corrplot.glyexp_experiment <- function(
-  x,
-  ...,
-  stats_args = list(),
-  label = FALSE,
-  digits = 2,
-  triangle = "lower",
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-) {
-  rlang::check_dots_empty()
-  cor_res <- rlang::exec(glystats::gly_cor, x, !!!stats_args)
-  .plot_corrplot(
-    cor_res,
-    ...,
-    title = title,
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    palette = palette,
-    label = label,
-    digits = digits,
-    triangle = triangle
-  )
-}
-
-#' @rdname plot_corrplot
-#' @export
 plot_corrplot.SummarizedExperiment <- function(
   x,
   ...,

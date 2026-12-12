@@ -3,7 +3,6 @@
 \name{plot_roc}
 \alias{plot_roc}
 \alias{plot_roc.glystats_roc_res}
-\alias{plot_roc.glyexp_experiment}
 \alias{plot_roc.SummarizedExperiment}
 \title{ROC plot}
 \usage{
@@ -27,21 +26,6 @@ plot_roc(
   ...,
   type = "roc",
   auc_cutoff = 0.5,
-  top_n = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_roc}{glyexp_experiment}(
-  x,
-  ...,
-  type = "roc",
-  auc_cutoff = 0.5,
-  stats_args = list(),
   top_n = NULL,
   title = NULL,
   width = NULL,

@@ -2,31 +2,10 @@
 % Please edit documentation in R/plot-heatmap.R
 \name{plot_heatmap}
 \alias{plot_heatmap}
-\alias{plot_heatmap.glyexp_experiment}
 \alias{plot_heatmap.SummarizedExperiment}
 \title{Heatmap}
 \usage{
 plot_heatmap(
-  x,
-  ...,
-  scale = "row",
-  cluster_rows = TRUE,
-  cluster_cols = TRUE,
-  row_cluster_tree = TRUE,
-  col_cluster_tree = TRUE,
-  show_rownames = FALSE,
-  show_colnames = NULL,
-  na_col = "grey90",
-  log_transform = NULL,
-  title = NULL,
-  width = NULL,
-  height = NULL,
-  fontsize = 9,
-  family = "sans",
-  palette = NULL
-)
-
-\method{plot_heatmap}{glyexp_experiment}(
   x,
   ...,
   scale = "row",

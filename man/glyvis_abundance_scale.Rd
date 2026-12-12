@@ -14,10 +14,9 @@ for already logged values. This argument must be named after \code{...}.}
 Abundance scales in boxplots and heatmaps
 }
 \details{
-\code{\link[=plot_boxplot]{plot_boxplot()}}, \code{\link[=plot_heatmap]{plot_heatmap()}}, and the experiment-container
-\code{\link[=autoplot.glyexp_experiment]{autoplot.glyexp_experiment()}} methods read \code{S4Vectors::metadata(x)$scale}
-for \code{SummarizedExperiment} inputs or \code{x$meta_data$scale} for legacy
-\code{glyexp_experiment} inputs. Supported scales are \code{"raw"}, \code{"log"} (natural
+\code{\link[=plot_boxplot]{plot_boxplot()}}, \code{\link[=plot_heatmap]{plot_heatmap()}}, and \code{\link[=autoplot.SummarizedExperiment]{autoplot.SummarizedExperiment()}}
+read \code{S4Vectors::metadata(x)$scale} from the container.
+Supported scales are \code{"raw"}, \code{"log"} (natural
 logarithm), \code{"log2"}, \code{"log10"}, and \code{"logx"} (logged coordinates without
 a known ordinary-log base, including centered log-ratios). Missing scale
 metadata is treated as \code{"raw"} for compatibility with older objects.

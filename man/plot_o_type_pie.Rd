@@ -19,8 +19,7 @@ plot_o_type_pie(
 }
 \arguments{
 \item{x}{A \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}} or \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}} with
-\code{glycan_structure} row annotations and \code{glycan_type = "O"} metadata.
-Legacy \code{glyexp_experiment} objects are also supported.}
+\code{glycan_structure} row annotations and \code{glycan_type = "O"} metadata.}
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
