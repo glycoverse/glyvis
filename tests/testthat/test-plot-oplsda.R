@@ -15,5 +15,5 @@ test_that("plot_oplsda works with SummarizedExperiment", {
   suppressMessages(
     p <- plot_oplsda(exp_for_oplsda(), stats_args = list(ortho_i = 1))
   )
-  vdiffr::expect_doppelganger("plot_oplsda_glyexp_experiment", p)
+  vdiffr::expect_doppelganger("plot_oplsda_summarized_experiment", p)
 })

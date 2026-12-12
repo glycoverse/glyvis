@@ -1,13 +1,11 @@
 test_that("boxplots show log2 abundance plus a small pseudocount", {
-  x <- legacy_toy_experiment()
-  x$expr_mat[1, 1] <- 0
+  x <- toy_se()
+  SummarizedExperiment::assay(x)[1, 1] <- 0
   p <- plot_boxplot(x)
-  expect_equal(p$data$value, log2(as.vector(t(x$expr_mat)) + 1e-6))
-  se <- SummarizedExperiment::SummarizedExperiment(
-    assays = list(abundance = x$expr_mat),
-    colData = S4Vectors::DataFrame(group = x$sample_info$group)
+  expect_equal(
+    p$data$value,
+    log2(as.vector(t(SummarizedExperiment::assay(x))) + 1e-6)
   )
-  expect_equal(plot_boxplot(se)$data$value, p$data$value)
 })
 
 test_that("SE boxplots select variables by row name before checking the limit", {
@@ -48,6 +46,6 @@ skip_on_cran()
 test_that("plot_boxplot works", {
   vdiffr::expect_doppelganger(
     "plot_boxplot",
-    plot_boxplot(legacy_toy_experiment())
+    plot_boxplot(toy_se())
   )
 })

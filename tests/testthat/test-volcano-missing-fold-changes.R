@@ -135,21 +135,10 @@ test_that("container plots propagate missing fold-change errors", {
     colData = S4Vectors::DataFrame(group = groups),
     metadata = list(scale = "logx")
   )
-  legacy <- structure(
-    list(
-      expr_mat = values,
-      sample_info = tibble::tibble(sample = colnames(values), group = groups),
-      var_info = tibble::tibble(variable = rownames(values)),
-      meta_data = list(exp_type = "others", scale = "logx")
-    ),
-    class = "glyexp_experiment"
-  )
-  for (exp in list(se, legacy)) {
-    for (test in c("ttest", "wilcox", "limma")) {
-      expect_error(
-        suppressMessages(plot_volcano(exp, test = test)),
-        class = "glyvis_missing_log2fc"
-      )
-    }
+  for (test in c("ttest", "wilcox", "limma")) {
+    expect_error(
+      suppressMessages(plot_volcano(se, test = test)),
+      class = "glyvis_missing_log2fc"
+    )
   }
 })

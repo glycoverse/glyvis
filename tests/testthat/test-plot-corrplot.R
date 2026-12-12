@@ -12,7 +12,7 @@ test_that("correlation plots preserve coefficients and forward label options", {
   expect_length(plot_corrplot(x, label = TRUE)$layers, length(p$layers) + 1)
   expect_equal(autoplot(x)$data, p$data)
   for (container in list(
-    legacy_toy_experiment(),
+    toy_se(),
     SummarizedExperiment::SummarizedExperiment()
   )) {
     local_mocked_bindings(gly_cor = function(...) x, .package = "glystats")

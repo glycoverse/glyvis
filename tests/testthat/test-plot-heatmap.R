@@ -35,9 +35,9 @@ test_that("heatmap clustering overrides skip default dendrogram computation", {
     calls <<- c(calls, by)
     FALSE
   })
-  x <- legacy_toy_experiment()
-  rows <- stats::hclust(stats::dist(x$expr_mat))
-  cols <- stats::hclust(stats::dist(t(x$expr_mat)))
+  x <- toy_se()
+  rows <- stats::hclust(stats::dist(SummarizedExperiment::assay(x)))
+  cols <- stats::hclust(stats::dist(t(SummarizedExperiment::assay(x))))
   for (overrides in list(
     list(cluster_rows = FALSE, cluster_cols = FALSE),
     list(cluster_rows = rows, cluster_cols = cols)
@@ -56,7 +56,7 @@ test_that("heatmap clustering overrides skip default dendrogram computation", {
 
 test_that("heatmap defaults can be overridden", {
   p <- plot_heatmap(
-    legacy_toy_experiment(),
+    toy_se(),
     scale = "none",
     show_rownames = TRUE,
     cluster_rows = FALSE,
@@ -66,22 +66,21 @@ test_that("heatmap defaults can be overridden", {
   expect_s3_class(p, "ggplot")
   expect_equal(
     p$data$value,
-    as.vector(log2(legacy_toy_experiment()$expr_mat + 1e-6))
+    as.vector(log2(toy_matrix() + 1e-6))
   )
   expect_equal(
     levels(p$data$sample),
-    colnames(legacy_toy_experiment()$expr_mat)
+    colnames(toy_matrix())
   )
   expect_equal(p$scales$get_scales("fill")$na.value, "white")
   expect_s3_class(p, "tidyplot")
 })
 
 test_that("tree visibility is independent of clustering across container entry points", {
-  legacy <- legacy_toy_experiment()
   se <- SummarizedExperiment::SummarizedExperiment(
-    assays = list(legacy$expr_mat)
+    assays = list(toy_matrix())
   )
-  for (x in list(legacy, se)) {
+  for (x in list(toy_se(), se)) {
     for (draw in list(plot_heatmap, ggplot2::autoplot)) {
       default <- draw(x)
       expect_length(ggplot2::ggplot_build(default)$data, 3)
@@ -117,19 +116,25 @@ test_that("tree visibility is independent of clustering across container entry p
 })
 
 test_that("custom tree tips align with heatmap cell centers", {
-  x <- legacy_toy_experiment()
-  rows <- stats::hclust(stats::dist(x$expr_mat))
-  cols <- stats::hclust(stats::dist(t(x$expr_mat)))
+  x <- toy_se()
+  rows <- stats::hclust(stats::dist(SummarizedExperiment::assay(x)))
+  cols <- stats::hclust(stats::dist(t(SummarizedExperiment::assay(x))))
   p <- plot_heatmap(x, cluster_rows = rows, cluster_cols = cols)
-  expect_equal(levels(p$data$variable), rev(rownames(x$expr_mat)[rows$order]))
-  expect_equal(levels(p$data$sample), colnames(x$expr_mat)[cols$order])
+  expect_equal(
+    levels(p$data$variable),
+    rev(rownames(SummarizedExperiment::assay(x))[rows$order])
+  )
+  expect_equal(
+    levels(p$data$sample),
+    colnames(SummarizedExperiment::assay(x))[cols$order]
+  )
   built <- ggplot2::ggplot_build(p)
   row_segments <- built$data[[2]]
   col_segments <- built$data[[3]]
   row_tips <- row_segments[row_segments$x == max(row_segments$x), ]
   col_tips <- col_segments[col_segments$y == min(col_segments$y), ]
-  expect_equal(sort(row_tips$y), seq_len(nrow(x$expr_mat)))
-  expect_equal(sort(col_tips$x), seq_len(ncol(x$expr_mat)))
+  expect_equal(sort(row_tips$y), seq_len(nrow(SummarizedExperiment::assay(x))))
+  expect_equal(sort(col_tips$x), seq_len(ncol(SummarizedExperiment::assay(x))))
   expect_true(all(row_segments$x < min(built$data[[1]]$xmin)))
   expect_true(all(col_segments$y > max(built$data[[1]]$ymax)))
   styled <- p |> tidyplots::adjust_size(width = 80, height = 60)
@@ -138,8 +143,8 @@ test_that("custom tree tips align with heatmap cell centers", {
 })
 
 test_that("unavailable and zero-height trees are handled", {
-  x <- legacy_toy_experiment()
-  tree <- stats::hclust(stats::dist(x$expr_mat))
+  x <- toy_se()
+  tree <- stats::hclust(stats::dist(SummarizedExperiment::assay(x)))
   tree$height[] <- 0
   p <- plot_heatmap(x, cluster_rows = tree, cluster_cols = FALSE)
   segments <- ggplot2::ggplot_build(p)$data[[2]]

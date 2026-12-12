@@ -105,7 +105,7 @@ test_that("only GlycoproteomicSE inputs are accepted", {
     for (input in list(
       plain,
       comic,
-      structure(list(), class = "glyexp_experiment")
+      list()
     )) {
       expect_error(plot(input), "GlycoproteomicSE")
     }

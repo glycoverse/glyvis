@@ -124,7 +124,7 @@ test_that("only annotated N-glycoproteomic input and suitable abundances are acc
   for (input in list(
     plain,
     glyexp::as_glycomic_se(plain),
-    structure(list(), class = "glyexp_experiment")
+    list()
   )) {
     expect_error(plot_top10_bar(input), "GlycoproteomicSE")
   }
