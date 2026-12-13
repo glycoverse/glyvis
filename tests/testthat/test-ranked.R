@@ -153,3 +153,16 @@ test_that("volcano labels can use the space between fold-change thresholds", {
     expect_equal(ggplot2::layer_data(q, 4)$x, tbl$log2fc)
   }
 })
+
+test_that("an identifier key can share a volcano caption with a zero P note", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  ids <- c("Hex(5)HexNAc(4)NeuAc(2)", "Hex(4)HexNAc(3)dHex(2)")
+  tbl <- data.frame(variable = ids, log2fc = c(-2, 2), p_adj = c(0, .1))
+  fit <- structure(list(tidy_result = tbl), class = "glystats_ttest_res")
+  p <- plot_volcano(fit, label = TRUE)
+  expect_match(p$labels$caption, "Reported P = 0", fixed = TRUE)
+  for (id in ids) {
+    expect_match(p$labels$caption, id, fixed = TRUE)
+  }
+  expect_equal(ggplot2::layer_data(p, 4)$label, c("1", "2"))
+})

@@ -39,7 +39,7 @@ Imports:
     cli,
     dplyr,
     ggplot2 (>= 4.0.1),
-    ggrepel,
+    ggrepel (>= 0.9.7),
     grid,
     glyexp (>= 0.20.0),
     magrittr,

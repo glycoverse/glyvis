@@ -104,3 +104,41 @@ test_that("unassigned samples keep the cross even with many groups", {
   expect_equal(ggplot2::layer_data(p)$shape, c(rep(21, 6), 4))
   expect_no_warning(ggplot2::ggplotGrob(p))
 })
+
+test_that("long loading names use a numbered key and retain the biplot multiplier", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  ids <- c(
+    "Hex(5)HexNAc(4)NeuAc(2)",
+    "Hex(4)HexNAc(3)dHex(1)",
+    "Hex(5)HexNAc(3)"
+  )
+  x <- matrix(
+    c(1, 3, 8, 3, 2, 5, 2, 4, 9, 4, 6, 7),
+    nrow = 4,
+    dimnames = list(paste0("S", 1:4), ids)
+  )
+  fit <- structure(
+    list(
+      raw_result = stats::prcomp(x),
+      tidy_result = list(samples = tibble::tibble(sample = rownames(x)))
+    ),
+    class = "glystats_pca_res"
+  )
+  for (type in c("variables", "biplot")) {
+    p <- plot_pca(fit, type = type, label = ids)
+    built <- ggplot2::ggplot_build(p)$data
+    expect_equal(tail(built[[length(built)]]$label, 3), as.character(1:3))
+    for (id in ids) {
+      expect_match(p$labels$caption, id, fixed = TRUE)
+    }
+    if (type == "biplot") {
+      expect_match(p$labels$caption, "Loadings scaled")
+    }
+    arrows <- built[[length(built) - 1]]
+    expect_equal(
+      arrows$xend / arrows$yend,
+      unname(fit$raw_result$rotation[, 1] / fit$raw_result$rotation[, 2])
+    )
+    expect_no_warning(ggplot2::ggplotGrob(p))
+  }
+})

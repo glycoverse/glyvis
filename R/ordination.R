@@ -29,72 +29,6 @@
   )
 }
 
-.glyvis_label_data <- function(df, x, y, id) {
-  data.frame(x = df[[x]], y = df[[y]], label = as.character(df[[id]]))
-}
-
-.glyvis_labels <- function(p, data, label, cutoffs = NULL) {
-  if (identical(label, FALSE)) {
-    return(p)
-  }
-  if (is.character(label)) {
-    checkmate::assert_character(label, any.missing = FALSE)
-    checkmate::assert_subset(label, choices = data$label)
-    # Keep other points in the repulsion calculation without labelling them.
-    data$label[!data$label %in% label] <- ""
-  } else {
-    checkmate::assert_flag(label)
-  }
-  size <- p$theme$axis.text$size
-  width <- p$tidyplot$width
-  if (is.na(width)) {
-    width <- 65
-  }
-  # Use a common label column when significant hits leave clear space
-  # between the two fold-change guides. Otherwise repel locally.
-  column <- if (!is.null(cutoffs)) {
-    .glyvis_volcano_column(p, data, cutoffs)
-  }
-  if (is.null(column)) {
-    data$label <- .glyvis_wrap(data$label, max(10, floor(width * .pt / size)))
-  } else {
-    data$label <- column
-  }
-  geom <- if (!is.null(cutoffs) && is.null(column)) {
-    function(...) {
-      ggrepel::geom_label_repel(
-        ...,
-        fill = "white",
-        label.size = 0,
-        label.padding = unit(0.35, "mm"),
-        label.r = unit(0, "mm")
-      )
-    }
-  } else {
-    ggrepel::geom_text_repel
-  }
-  p +
-    geom(
-      data = data,
-      aes(x = .data$x, y = .data$y, label = .data$label),
-      inherit.aes = FALSE,
-      show.legend = FALSE,
-      colour = .glyvis_ink,
-      family = p$theme$text$family,
-      size = size / .pt,
-      lineheight = 0.95,
-      direction = if (is.null(column)) "both" else "y",
-      nudge_x = if (is.null(column)) 0 else ifelse(nzchar(column), -data$x, 0),
-      segment.colour = if (is.null(column)) .glyvis_neutral else .glyvis_muted,
-      segment.size = 0.23,
-      box.padding = 0.3,
-      point.padding = 0.25,
-      min.segment.length = 0.25,
-      max.overlaps = 20,
-      seed = 42
-    )
-}
-
 .glyvis_scatter <- function(
   df,
   x,
@@ -206,5 +140,10 @@
   df <- .glyvis_top(df, df[[x]]^2 + df[[y]]^2, top_n)
   p <- .glyvis_plot(df, x, y, ...)
   p <- p + .glyvis_arrows(p$data, x, y)
-  .glyvis_labels(p, .glyvis_label_data(df, x, y, label_col), label)
+  .glyvis_labels(
+    p,
+    .glyvis_label_data(df, x, y, label_col),
+    label,
+    arrows = TRUE
+  )
 }

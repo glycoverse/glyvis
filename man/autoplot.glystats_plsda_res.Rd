@@ -43,7 +43,9 @@ If not provided, this function will try "group".}
 
 \item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
 or a character vector to label only specific IDs. Other points remain
-visible. Crowded labels can be omitted by ggrepel.}
+visible. Crowded labels can be omitted by ggrepel.
+For 2 to 12 labels, long IDs may be numbered in the panel with a
+key in the caption. The original IDs are preserved in the data.}
 
 \item{add_ellipse}{Whether to add group ellipses to scores plots.}
 

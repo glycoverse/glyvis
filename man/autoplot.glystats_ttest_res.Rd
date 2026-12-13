@@ -56,7 +56,9 @@ or a character vector to label only specific IDs. Other points remain
 visible. When the selected hits leave room between the fold-change
 guides, their labels use that space with leaders to the points.
 Otherwise labels are placed locally. Crowded labels can be omitted
-by ggrepel.}
+by ggrepel.
+For 2 to 12 labels, long IDs may be numbered in the panel with a
+key in the caption. The original IDs are preserved in the data.}
 
 \item{point_size, alpha}{Point size and opacity.}
 

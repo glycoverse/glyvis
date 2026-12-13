@@ -121,42 +121,6 @@
   ]
 }
 
-# Reserve the middle of the volcano only if all requested labels will fit
-# above the unselected points. Neither the observations nor the cutoffs move.
-.glyvis_volcano_column <- function(p, data, cutoffs) {
-  selected <- !is.na(data$label) & nzchar(data$label)
-  width <- p$tidyplot$width
-  height <- p$tidyplot$height
-  if (
-    !any(selected) ||
-      is.na(width) ||
-      is.na(height) ||
-      any(!is.finite(data$x) | !is.finite(data$y)) ||
-      any(abs(data$x[selected]) <= cutoffs[1] | data$y[selected] <= cutoffs[2])
-  ) {
-    return(NULL)
-  }
-  # The symmetric x axis includes 15% expansion on each side.
-  space <- width * cutoffs[1] / (1.3 * max(abs(data$x))) - 2
-  size <- p$theme$axis.text$size
-  chars <- floor(space / (0.56 * size / .pt))
-  if (chars < 9) {
-    return(NULL)
-  }
-  labels <- .glyvis_wrap(data$label, chars)
-  extent <- .glyvis_text_mm(labels[selected], size, p$theme$text$family)
-  floor_y <- max(cutoffs[2], data$y[abs(data$x) <= cutoffs[1]])
-  top <- max(data$y)
-  available <- height * (1.16 * top - floor_y) / (1.20 * top)
-  if (
-    max(extent["width", ]) <= space &&
-      min(data$y[selected]) > floor_y &&
-      sum(extent["height", ] + 2.5) < available
-  ) {
-    labels
-  }
-}
-
 .glyvis_volcano <- function(
   df,
   p_col,
@@ -250,18 +214,16 @@
   if (p_cutoff > 0) {
     p <- p + .glyvis_hline(-log10(p_cutoff))
   }
-  if (annotated) {
-    p <- .glyvis_labels(
-      p,
-      .glyvis_label_data(df, log2fc_col, values$score, id_col),
-      label,
-      cutoffs = c(log2fc_cutoff, -log10(p_cutoff))
-    )
-  }
-  p +
+  p <- p +
     labs(
       x = expression(log[2] ~ "fold change"),
       y = .glyvis_p_label(p_col),
       caption = values$caption
     )
+  .glyvis_labels(
+    p,
+    .glyvis_label_data(df, log2fc_col, values$score, id_col),
+    label,
+    cutoffs = c(log2fc_cutoff, -log10(p_cutoff))
+  )
 }

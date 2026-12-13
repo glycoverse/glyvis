@@ -22,6 +22,8 @@
 #' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
 #'   or a character vector to label only specific IDs. Other points remain
 #'   visible. Crowded labels can be omitted by ggrepel.
+#'   For 2 to 12 labels, long IDs may be numbered in the panel with a
+#'   key in the caption. The original IDs are preserved in the data.
 #' @param add_ellipse Whether to add group ellipses to individual and biplot scores.
 #' @param point_size,alpha Point size and opacity for individual and biplot scores.
 #' @param top_n Number of loading arrows to retain in variables and biplot views.
@@ -248,15 +250,16 @@ plot_pca.SummarizedExperiment <- function(
           colour = .glyvis_muted
         )
       # Repel sample and variable labels together so they avoid each other.
+      p <- p + labs(caption = sprintf("Loadings scaled by %.3g.", multiplier))
       p <- .glyvis_labels(
         p,
         rbind(
           .glyvis_label_data(samples, "x", "y", "sample"),
           .glyvis_label_data(variables, "x", "y", "variable")
         ),
-        label
+        label,
+        arrows = TRUE
       )
-      p <- p + labs(caption = sprintf("Loadings scaled by %.3g.", multiplier))
     }
   }
   p +

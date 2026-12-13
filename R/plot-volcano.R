@@ -39,6 +39,8 @@
 #'   guides, their labels use that space with leaders to the points.
 #'   Otherwise labels are placed locally. Crowded labels can be omitted
 #'   by ggrepel.
+#'   For 2 to 12 labels, long IDs may be numbered in the panel with a
+#'   key in the caption. The original IDs are preserved in the data.
 #' @param point_size,alpha Point size and opacity.
 #' @inheritParams glyvis_plot_options
 #'
