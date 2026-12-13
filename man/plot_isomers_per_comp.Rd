@@ -8,6 +8,7 @@ plot_isomers_per_comp(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -26,6 +27,9 @@ plot_isomers_per_comp(
 bin, or \code{"abundance"}, summing their abundances across all eligible rows
 and samples using \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requires finite,
 non-negative, raw linear-scale abundances; missing values are omitted.}
+
+\item{label}{Show the count or scaled pooled abundance above each bar.
+Count labels are exact. Abundance labels use the same units as the axis.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
@@ -55,7 +59,8 @@ Count distinct annotated structures within each glycan composition across
 all samples and draw a single-colour bar plot with bins \code{1} to \code{7} and \verb{>=8}.
 }
 \details{
-Bars use the first colour in \code{palette}. The default plot area is 50 by 50 mm.
+Bars use the first colour in \code{palette}. The last bin is labelled \verb{8+}.
+The default panel width accommodates the category and value labels.
 
 The bar at \code{2} counts compositions with exactly two distinct annotated
 structures. Structure identity uses the character representation of

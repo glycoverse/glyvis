@@ -14,6 +14,8 @@
 #'   their summed abundance. Missing abundances are omitted; negative or
 #'   infinite values and recorded non-raw scales are rejected.
 #' @inheritParams glyvis_plot_options
+#' @param label Show the count or scaled pooled abundance above each branch
+#'   bar. Labels and axis ticks share the same units.
 #' @param layout Pie labels can surround the sectors (`"radial"`) or form
 #'   an aligned key (`"key"`). `"auto"` uses the key for more than four
 #'   categories, a single category, or any share below 4%. Automatic dimensions
@@ -208,6 +210,7 @@ plot_n_branch_bar <- function(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -229,25 +232,22 @@ plot_n_branch_bar <- function(
     paste0("B", seq_along(structures)),
     structures
   )
-  if (is.null(width)) {
-    checkmate::assert_number(fontsize, lower = 1)
-    label_font <- grid::gpar(fontsize = fontsize, fontfamily = family)
-    label_widths <- vapply(
-      as.character(df$category),
-      function(label) {
-        grob <- grid::textGrob(label, gp = label_font)
-        grid::convertWidth(grid::grobWidth(grob), "mm", valueOnly = TRUE)
-      },
-      numeric(1)
-    )
-    # Leave 0.8 mm between the widest labels at adjacent tick positions.
-    label_spacing_mm <- max(label_widths) + 0.8
-    width <- max(50, (nrow(df) + 0.2) * label_spacing_mm)
+  df <- df[order(df$value, decreasing = TRUE), , drop = FALSE]
+  df$category <- factor(df$category, levels = as.character(df$category))
+  ylab <- if (weight == "abundance") {
+    "Pooled abundance"
+  } else if (glyexp::is_glycoproteomic_se(x)) {
+    "Site-specific glycoforms"
+  } else {
+    "Number of glycans"
   }
-  .n_branch_plot(
+  .glyvis_count_bars(
     df,
     weight,
+    "Branch motif",
+    ylab,
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,
@@ -414,80 +414,4 @@ plot_n_branch_bar <- function(
     proportion = values / input$total,
     glycan_structure = structures
   )
-}
-
-.n_branch_plot <- function(
-  df,
-  weight,
-  width = 50,
-  height = 50,
-  palette = NULL,
-  ...
-) {
-  df <- df[order(df$value, decreasing = TRUE), , drop = FALSE]
-  df$category <- factor(df$category, levels = as.character(df$category))
-  peak <- max(df$value)
-  if (peak == 0) {
-    peak <- 1
-  }
-  df$cartoon_y <- df$value + peak * 0.025
-  # Use glydraw's native panel dimensions, excluding standalone export borders.
-  dimensions <- vapply(
-    df$glycan_structure,
-    function(structure) {
-      cartoon <- glydraw::draw_cartoon(
-        structure,
-        orient = "up",
-        show_linkage = FALSE
-      )
-      attr(cartoon, "glydraw_panel_size_px")[c("width", "height")] / 300 * 25.4
-    },
-    numeric(2)
-  )
-  panel_width <- if (is.null(width) || is.na(width)) 50 else width
-  panel_height <- if (is.null(height) || is.na(height)) 50 else height
-  slot_width <- panel_width / (nrow(df) + 0.2)
-  cartoon_size <- min(
-    0.22,
-    0.9 * slot_width / max(dimensions["width", ]),
-    0.5 * panel_height / max(dimensions["height", ])
-  )
-  cartoon_height <- dimensions["height", ] * cartoon_size
-  top_gap <- min(2, panel_height * 0.05)
-  upper <- max(df$cartoon_y / (1 - (cartoon_height + top_gap) / panel_height))
-  p <- .glyvis_plot(
-    df,
-    "category",
-    "value",
-    width = width,
-    height = height,
-    palette = palette,
-    ...
-  )
-  y_scale <- p$scales$get_scales("y")
-  y_scale$limits <- c(0, upper)
-  y_scale$expand <- expansion(mult = 0)
-  p +
-    geom_col(
-      fill = if (is.null(palette)) glyvis_colors[1] else palette[[1]],
-      width = 0.65,
-      show.legend = FALSE
-    ) +
-    glydraw::geom_glycan(
-      aes(y = .data$cartoon_y, structure = .data$glycan_structure),
-      orient = "up",
-      vjust = 0,
-      size = cartoon_size,
-      show_linkage = FALSE,
-      show.legend = FALSE
-    ) +
-    labs(
-      x = "Branch motif",
-      y = if (weight == "equal") {
-        "Glycan / site-specific glycoform count"
-      } else {
-        "Pooled abundance"
-      }
-    ) +
-    theme(legend.position = "none")
 }

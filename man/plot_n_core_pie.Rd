@@ -53,6 +53,7 @@ plot_n_branch_bar(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -101,6 +102,9 @@ colours even when a level is absent. Blue and vermilion encode negative
 and positive effects. Standardized heatmaps and correlations use a
 zero-centred diverging scale. Unstandardized heatmaps use a sequential
 scale. Single-series plots use the first colour.}
+
+\item{label}{Show the count or scaled pooled abundance above each branch
+bar. Labels and axis ticks share the same units.}
 }
 \value{
 A \code{tidyplot}, also inheriting from \code{ggplot}. Its \code{data} contains

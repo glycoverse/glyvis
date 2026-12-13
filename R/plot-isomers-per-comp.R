@@ -9,9 +9,12 @@
 #'   bin, or `"abundance"`, summing their abundances across all eligible rows
 #'   and samples using [glydet::wsum()]. Abundance weighting requires finite,
 #'   non-negative, raw linear-scale abundances; missing values are omitted.
+#' @param label Show the count or scaled pooled abundance above each bar.
+#'   Count labels are exact. Abundance labels use the same units as the axis.
 #' @inheritParams glyvis_plot_options
 #' @details
-#'   Bars use the first colour in `palette`. The default plot area is 50 by 50 mm.
+#'   Bars use the first colour in `palette`. The last bin is labelled `8+`.
+#'   The default panel width accommodates the category and value labels.
 #'
 #' @details
 #' The bar at `2` counts compositions with exactly two distinct annotated
@@ -38,6 +41,7 @@ plot_isomers_per_comp <- function(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -78,12 +82,13 @@ plot_isomers_per_comp <- function(
       .groups = "drop"
     )
   df <- .glycoproteomic_count_summary(x, weight, rows, entities, "composition")
-  .glycoproteomic_count_bar(
+  .glyvis_count_bars(
     df,
     weight,
     "Isomers per composition",
-    "Number of compositions",
+    if (weight == "equal") "Number of compositions" else "Pooled abundance",
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,

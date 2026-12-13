@@ -9,6 +9,7 @@ plot_glycans_per_site(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   glycan_col = NULL,
   title = NULL,
   width = NULL,
@@ -22,6 +23,7 @@ plot_sites_per_protein(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -40,6 +42,9 @@ bin, or \code{"abundance"}, summing their glycoform abundances over all rows and
 samples with \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requires non-negative,
 finite, linear-scale abundances; missing values are omitted. These sums
 describe measured glycoforms, not independently measured protein abundance.}
+
+\item{label}{Show the count or scaled pooled abundance above each bar.
+Count labels are exact. Abundance labels use the same units as the axis.}
 
 \item{glycan_col}{Row-annotation column identifying glycans. With \code{NULL}
 (default), complete \code{glycan_structure} annotations are used. If structures
@@ -75,7 +80,8 @@ Draw single-colour bar plots with fixed bins \code{1}, \code{2}, \code{3}, \code
 \code{6}, \code{7}, and \verb{>=8}, pooling the annotations across all samples.
 }
 \details{
-Bars use the first colour in \code{palette}. The default plot area is 50 by 50 mm.
+Bars use the first colour in \code{palette}. The last bin is labelled \verb{8+}.
+The default panel width accommodates the category and value labels.
 
 \code{plot_glycans_per_site()} counts distinct glycans at each combination of
 \code{protein} and \code{protein_site}. In equal mode, the bar at \code{2} is the number
