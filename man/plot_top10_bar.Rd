@@ -8,6 +8,7 @@ plot_top10_bar(
   x,
   ...,
   weight = "equal",
+  label = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -26,6 +27,9 @@ and \code{protein_site} row annotations and \code{glycan_type = "N"} in metadata
 protein, site, and glycan structure, or \code{"abundance"}, summing linear-scale
 glycoform abundances across all rows and samples. Duplicate measurements
 count once in equal mode and contribute their summed abundance otherwise.}
+
+\item{label}{Show the numerical value between each bar and its glycan.
+\code{NULL} shows values on panels at least 90 mm wide.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
@@ -57,9 +61,10 @@ independently selects up to ten glycans, ranked from highest to lowest
 from top to bottom, on a shared quantitative scale.
 }
 \details{
-The plot area uses the tidyplots default (50 by 50 mm). The tidyplots
-two-group colours identify the left and right sides. Cartoon sizes adapt to the
-plot dimensions supplied here. No title is added unless \code{title} is supplied.
+Both sides use a common zero, unit and bar scale. Up to three ranks use
+a compact 50 mm square panel. Longer lists use a wider panel with space
+for the tallest neighbouring structures. Set dimensions when creating
+the plot so that the cartoons can be measured against the available area.
 
 Classification uses \code{\link[glydet:n_glycan_type]{glydet::n_glycan_type()}} with \code{merge_mannose = TRUE}:
 oligomannose includes paucimannose and high-mannose. Missing structures and

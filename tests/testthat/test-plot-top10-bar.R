@@ -172,3 +172,25 @@ test_that("input preparation preserves original glycan identity after deduplicat
   expect_equal(length(unique(input$glycans)), 1L)
   expect_equal(nrow(input$abundance), 2L)
 })
+
+test_that("mirrored labels share a symmetric scale and clear their cartoons", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  p <- plot_top10_bar(top10_fixture(), width = 110, height = 56)
+  x <- p$scales$get_scales("x")
+  expect_equal(x$limits, -rev(x$limits))
+  expect_equal(x$breaks, -rev(x$breaks))
+  built <- ggplot2::ggplot_build(p)$data
+  text <- built[[5]]
+  expect_equal(text$label, as.character(p$data$value))
+  expect_true(all(abs(text$x) > p$data$value))
+  expect_true(all(abs(text$x) < abs(p$data$cartoon_x)))
+  hidden <- plot_top10_bar(
+    top10_fixture(),
+    width = 110,
+    height = 56,
+    label = FALSE
+  )
+  expect_equal(hidden$data$signed_value, p$data$signed_value)
+  expect_length(hidden$layers, 4)
+  expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
+})

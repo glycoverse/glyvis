@@ -11,11 +11,14 @@
 #'   protein, site, and glycan structure, or `"abundance"`, summing linear-scale
 #'   glycoform abundances across all rows and samples. Duplicate measurements
 #'   count once in equal mode and contribute their summed abundance otherwise.
+#' @param label Show the numerical value between each bar and its glycan.
+#'   `NULL` shows values on panels at least 90 mm wide.
 #' @inheritParams glyvis_plot_options
 #' @details
-#'   The plot area uses the tidyplots default (50 by 50 mm). The tidyplots
-#'   two-group colours identify the left and right sides. Cartoon sizes adapt to the
-#'   plot dimensions supplied here. No title is added unless `title` is supplied.
+#'   Both sides use a common zero, unit and bar scale. Up to three ranks use
+#'   a compact 50 mm square panel. Longer lists use a wider panel with space
+#'   for the tallest neighbouring structures. Set dimensions when creating
+#'   the plot so that the cartoons can be measured against the available area.
 #'
 #' @details
 #' Classification uses [glydet::n_glycan_type()] with `merge_mannose = TRUE`:
@@ -45,6 +48,7 @@ plot_top10_bar <- function(
   x,
   ...,
   weight = "equal",
+  label = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -90,6 +94,7 @@ plot_top10_bar <- function(
     df,
     weight,
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,
@@ -102,6 +107,7 @@ plot_top10_bar <- function(
 .top10_bar_plot <- function(
   df,
   weight,
+  label = NULL,
   width = NULL,
   height = NULL,
   title = NULL,
@@ -117,7 +123,65 @@ plot_top10_bar <- function(
   if (is.null(names(palette))) {
     palette <- stats::setNames(rep_len(palette, 2L), levels(df$side))
   }
+  checkmate::assert_flag(label, null.ok = TRUE)
+  checkmate::assert_number(fontsize, lower = 1, finite = TRUE)
+  n <- max(df$rank)
+  if (is.null(width)) {
+    width <- if (n <= 3) 50 else 138
+  }
+  if (is.null(height)) {
+    height <- if (n <= 3) 50 else 11 * (n + 1.4)
+  }
+  panel_width <- if (is.na(width)) 100 else width
+  panel_height <- if (is.na(height)) 90 else height
+  if (is.null(label)) {
+    label <- panel_width >= 90
+  }
+  quantity <- .glyvis_quantity(
+    df$value,
+    weight,
+    if (weight == "equal") {
+      "Site-specific glycoform count"
+    } else {
+      "Pooled abundance"
+    }
+  )
+  type_size <- 0.85 * fontsize
+  dimensions <- .glyvis_cartoon_mm(df$glycan_structure)
+  gap <- min(1.5, panel_width * 0.02)
+  label_space <- if (label) {
+    .glyvis_text_mm(quantity$text, type_size, family)["width", ] + gap
+  } else {
+    0
+  }
+  if (max(label_space) + 2 * gap > 0.32 * panel_width) {
+    cli::cli_abort(
+      "Increase {.arg width} or use {.code label = FALSE} to fit the cartoons."
+    )
+  }
+  # A shared symbol size across both rankings. Reserve horizontal space for
+  # labels and use the combined height of adjacent glycan pairs to fit rows.
+  slot <- panel_height / (n + 1.4)
+  h <- as.numeric(tapply(dimensions["height", ], df$rank, max))
+  pair_height <- if (n > 1) max(h[-1] + h[-n]) else 2 * h
+  cartoon_size <- min(
+    0.19,
+    1.28 * slot / max(h),
+    1.85 * slot / pair_height,
+    1.12 * slot / h[n],
+    (0.36 * panel_width - max(label_space) - 2 * gap) /
+      max(dimensions["width", ])
+  )
+  padding <- max(dimensions["width", ] * cartoon_size + label_space + 2 * gap)
+  peak <- max(df$value)
+  span <- 2 * peak / (1 - 2 * padding / panel_width)
+  limits <- c(-0.5, 0.5) * span
+  left <- df$side == levels(df$side)[1]
+  direction <- ifelse(left, -1, 1)
   df$y <- -df$rank
+  df$cartoon_x <- df$signed_value +
+    direction * (gap + label_space) / panel_width * span
+  df$cartoon_angle <- ifelse(left, 0, 180)
   p <- .glyvis_plot(
     df,
     "signed_value",
@@ -131,68 +195,41 @@ plot_top10_bar <- function(
     palette = palette,
     ...
   )
-  panel_width <- if (is.null(width) || is.na(width)) 50 else width
-  panel_height <- if (is.null(height) || is.na(height)) 50 else height
-  n <- max(df$rank)
-  dimensions <- vapply(
-    df$glycan_structure,
-    function(structure) {
-      cartoon <- glydraw::draw_cartoon(structure, show_linkage = FALSE)
-      attr(cartoon, "glydraw_panel_size_px")[c("width", "height")] / 300 * 25.4
-    },
-    numeric(2)
-  )
-  cartoon_size <- min(
-    0.3,
-    panel_height / (n + 2) * 0.9 / max(dimensions["height", ]),
-    panel_width * 0.28 / max(dimensions["width", ])
-  )
-  left <- df$side == levels(df$side)[1]
-  gap_mm <- min(1.5, panel_width * 0.02)
-  # Reserve physical space for cartoons without changing the bar scale.
-  padding <- vapply(
-    list(left, !left),
-    function(keep) {
-      max(c(0, dimensions["width", keep])) * cartoon_size + 2 * gap_mm
-    },
-    numeric(1)
-  )
-  peaks <- c(max(df$value[left]), max(c(0, df$value[!left])))
-  # Keep an empty side wide enough to display its heading and empty-state label.
-  if (!any(!left)) {
-    peaks[2] <- peaks[1]
-  }
-  span <- sum(peaks) / (1 - sum(padding) / panel_width)
-  limits <- c(-1, 1) * (peaks + padding / panel_width * span)
-  df$cartoon_x <- df$signed_value +
-    ifelse(left, -1, 1) * gap_mm / panel_width * span
-  # Rotate after justification so both reducing ends face the bars. A single
-  # layer also avoids duplicate glydraw grob names hiding one side in grid.
-  df$cartoon_angle <- ifelse(left, 0, 180)
-  p$data <- df
   x_scale <- p$scales$get_scales("x")
   x_scale$limits <- limits
   x_scale$expand <- expansion(mult = 0)
-  breaks <- pretty(c(-peaks[1], peaks[2]))
-  breaks <- breaks[breaks >= -peaks[1] & breaks <= peaks[2]]
+  breaks <- pretty(c(0, peak), n = 3)
+  breaks <- breaks[breaks > 0 & breaks <= peak]
   if (weight == "equal") {
     breaks <- breaks[breaks == floor(breaks)]
   }
-  x_scale$breaks <- breaks
-  x_scale$labels <- function(x) format(abs(x), trim = TRUE)
+  x_scale$breaks <- c(-rev(breaks), 0, breaks)
+  x_scale$labels <- quantity$ticks
   y_scale <- p$scales$get_scales("y")
-  y_scale$limits <- c(-n - 0.6, 1.2)
+  y_scale$limits <- c(-n - 0.62, 0.78)
   y_scale$expand <- expansion(mult = 0)
   y_scale$breaks <- NULL
+  headers <- levels(df$side)
+  heading_size <- fontsize * if (panel_width < 75) 0.84 else 0.96
+  if (
+    max(.glyvis_text_mm(headers, heading_size, family, "bold")["width", ]) >
+      panel_width * 0.46
+  ) {
+    headers <- sub(" ", "\n", headers)
+  }
   headings <- tibble::tibble(
     x = limits / 2,
-    y = 0.5,
+    y = 0.06,
     side = factor(levels(df$side), levels = levels(df$side)),
-    label = c("Including\noligomannose", "Excluding\noligomannose")
+    label = headers
   )
-  heading_size <- fontsize * min(1, panel_width / 75)
   p <- p +
-    geom_col(aes(fill = .data$side), orientation = "y", width = 0.72) +
+    geom_col(
+      aes(fill = .data$side),
+      colour = NA,
+      orientation = "y",
+      width = 0.58
+    ) +
     glydraw::geom_glycan(
       aes(
         x = .data$cartoon_x,
@@ -202,8 +239,21 @@ plot_top10_bar <- function(
       orient = "left",
       hjust = 1,
       size = cartoon_size,
+      style = glydraw::style_glydraw(
+        node_linewidth = 1.15,
+        edge_linewidth = 1.1
+      ),
       show_linkage = FALSE,
       show.legend = FALSE
+    ) +
+    annotate(
+      "segment",
+      x = 0,
+      xend = 0,
+      y = -n - 0.45,
+      yend = -0.5,
+      colour = .glyvis_ink,
+      linewidth = 0.23
     ) +
     geom_text(
       data = headings,
@@ -211,32 +261,44 @@ plot_top10_bar <- function(
       show.legend = FALSE,
       inherit.aes = FALSE,
       family = family,
-      size = heading_size / (72.27 / 25.4),
-      lineheight = 0.95
+      fontface = "bold",
+      size = heading_size / .pt,
+      lineheight = 1
     ) +
-    labs(
-      x = if (weight == "equal") {
-        "Site-specific glycoform count"
-      } else {
-        "Pooled abundance"
-      },
-      y = NULL
-    ) +
+    labs(x = quantity$title, y = NULL) +
     theme(
       legend.position = "none",
       axis.line.y = element_blank(),
       axis.ticks.y = element_blank(),
       panel.grid = element_blank()
     )
+  if (label) {
+    values <- data.frame(
+      x = df$signed_value + direction * gap / panel_width * span,
+      y = df$y,
+      label = quantity$text,
+      hjust = as.numeric(left)
+    )
+    p <- p +
+      geom_text(
+        data = values,
+        aes(x = .data$x, y = .data$y, label = .data$label, hjust = .data$hjust),
+        inherit.aes = FALSE,
+        size = type_size / .pt,
+        colour = .glyvis_ink,
+        family = family
+      )
+  }
   if (!any(!left)) {
     p <- p +
       annotate(
         "text",
         x = limits[2] / 2,
         y = -(n + 1) / 2,
-        label = "No eligible glycans",
+        label = "No eligible\nglycans",
         family = family,
-        size = heading_size / (72.27 / 25.4)
+        colour = .glyvis_muted,
+        size = type_size / .pt
       )
   }
   p
