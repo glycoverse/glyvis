@@ -240,7 +240,7 @@
     radius,
     layout,
     digits,
-    gap = 0.22
+    gap = 0.34
   )
   # Use the actual outer bounds instead of a square centred on the pie.
   # A common physical scale keeps the sectors circular on rectangular panels.

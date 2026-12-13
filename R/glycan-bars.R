@@ -136,7 +136,7 @@
     labs(x = xlab, y = quantity$title) +
     theme(
       axis.ticks.x = element_blank(),
-      panel.grid.major.y = .glyvis_grid(),
+      panel.grid.major.y = if (!label) .glyvis_grid(),
       legend.position = "none"
     )
   if (cartoon) {
@@ -157,11 +157,8 @@
       y = df$value + upper * text_space / (2 * panel_height)
     )
     p <- p +
-      geom_label(
+      geom_text(
         data = labels,
-        label.padding = unit(0.25, "mm"),
-        linewidth = 0,
-        fill = "white",
         aes(x = .data$category, y = .data$y, label = .data$label),
         family = family,
         size = type_size / .pt,

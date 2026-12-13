@@ -98,6 +98,7 @@
         element_blank()
       },
       legend.position = "right",
+      legend.background = element_blank(),
       legend.box.spacing = unit(3, "mm")
     )
 }

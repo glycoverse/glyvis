@@ -24,6 +24,11 @@ test_that("distribution labels keep all bins and leave bar heights untouched", {
   expect_equal(built$data[[1]]$ymax, df$value)
   expect_true(all(built$data[[2]]$y > df$value))
   expect_equal(built$data[[2]]$label, as.character(df$value))
+  expect_null(p$theme$panel.grid.major.y)
+  expect_s3_class(
+    draw(df, label = FALSE)$theme$panel.grid.major.y,
+    "element_line"
+  )
   expect_equal(built$layout$panel_scales_x[[1]]$get_labels()[8], "8+")
   expect_equal(ggplot2::layer_data(draw(df, label = FALSE))$ymax, df$value)
   df$value[] <- 0

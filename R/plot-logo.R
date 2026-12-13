@@ -201,6 +201,7 @@ plot_logo.GlycoproteomicSE <- function(
       ) +
       theme(
         legend.position = if (show_legend) "bottom" else "none",
+        legend.background = element_blank(),
         legend.key.size = unit(3, "mm")
       )
   )
