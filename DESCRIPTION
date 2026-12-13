@@ -24,6 +24,7 @@ Suggests:
     glyclean (>= 0.17.1),
     ggdendro,
     ggseqlogo,
+    pROC,
     UniProt.ws,
     knitr,
     rmarkdown,
