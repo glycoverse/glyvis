@@ -33,12 +33,26 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="glyvis-development-version">glyvis (development version)<a class="anchor" aria-label="anchor" href="#glyvis-development-version"></a></h2>
-</div>
+<ul><li>All <code>plot_*()</code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> methods use a shared theme, stable group colours and plot sizes that adapt to the data. Use <code><a href="../reference/theme_glyvis.html">theme_glyvis()</a></code> and <code><a href="../reference/theme_glyvis.html">glyvis_palette()</a></code> to match companion ggplot2 panels. (#40)</li>
+<li>
+<code><a href="../reference/plot_pca.html">plot_pca()</a></code>, <code><a href="../reference/plot_plsda.html">plot_plsda()</a></code>, <code><a href="../reference/plot_oplsda.html">plot_oplsda()</a></code>, <code><a href="../reference/plot_umap.html">plot_umap()</a></code>, <code><a href="../reference/plot_tsne.html">plot_tsne()</a></code> and <code><a href="../reference/plot_volcano.html">plot_volcano()</a></code> accept selected IDs in <code>label</code>. Long labels can use a numbered key. PCA, t-SNE and UMAP preserve equal distances along both axes. (#40)</li>
+<li>
+<code><a href="../reference/plot_volcano.html">plot_volcano()</a></code> counts points by threshold status. Ranked plots use rank ticks when names would overlap. Reported zero p-values have an explicit display position. (#40)</li>
+<li>
+<code><a href="../reference/plot_roc.html">plot_roc()</a></code> adds AUC values to curve legends and can show supplied 95% confidence intervals on dot plots. Use <code>show_auc</code> and <code>show_ci</code> to control them. (#40)</li>
+<li>
+<code><a href="../reference/plot_boxplot.html">plot_boxplot()</a></code> places observations beside the boxes with reproducible jitter. Use <code>point_position = "overlay"</code> to draw them over the boxes. (#40)</li>
+<li>
+<code><a href="../reference/plot_heatmap.html">plot_heatmap()</a></code> can display a sample annotation strip with <code>annotation_col</code> and <code>annotation_palette</code>. It shares raster and missing-value controls with <code><a href="../reference/plot_corrplot.html">plot_corrplot()</a></code>, which also supports <code>show_names</code> and contrasting cell labels. (#40)</li>
+<li>
+<code><a href="../reference/plot_bubble.html">plot_bubble()</a></code> separates effect direction from magnitude and adds <code>alpha</code> and <code>max_size</code>. <code><a href="../reference/plot_logo.html">plot_logo()</a></code> uses a residue colour key that can be hidden with <code>show_legend = FALSE</code>. (#40)</li>
+<li>Glycan pies use <code>layout</code> and <code>digits</code> to position annotations and format percentages. Glycan bar plots support direct value labels with <code>label</code>. <code><a href="../reference/plot_top10_bar.html">plot_top10_bar()</a></code> aligns both rankings on a shared scale. (#40)</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="glyvis-0100">glyvis 0.10.0<a class="anchor" aria-label="anchor" href="#glyvis-0100"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-0-10-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-10-0"></a></h3>
-<ul><li>Plotting functions and <code>fortify()</code> no longer accept <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> objects. Use a <code>SummarizedExperiment</code> for abundance plots and the corresponding <code>GlycomicSE</code> or <code>GlycoproteomicSE</code> class for glycan-specific plots. Read axis IDs from <code>.sample</code> and <code>.variable</code> in fortified data. (#38)</li>
+<ul><li>Plotting functions and <code>fortify()</code> no longer accept <code>glyexp::experiment()</code> objects. Use a <code>SummarizedExperiment</code> for abundance plots and the corresponding <code>GlycomicSE</code> or <code>GlycoproteomicSE</code> class for glycan-specific plots. Read axis IDs from <code>.sample</code> and <code>.variable</code> in fortified data. (#38)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-0-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-10-0"></a></h3>
@@ -200,13 +214,13 @@
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="glyvis-040">glyvis 0.4.0<a class="anchor" aria-label="anchor" href="#glyvis-040"></a></h2>
-<p>We redesign most <code>plot_xxx()</code> functions to make them more flexible. Previously, these functions only accepts a <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> object. Now, they also accept corresponding <code>glystats</code> results, to be more intuitive and convenient.</p>
+<p>We redesign most <code>plot_xxx()</code> functions to make them more flexible. Previously, these functions only accepts a <code>glyexp::experiment()</code> object. Now, they also accept corresponding <code>glystats</code> results, to be more intuitive and convenient.</p>
 <p>We also redesign the argument passing strategies in <code>plot_xxx()</code> functions, making clear separation between underlying statistical functions and plotting functions.</p>
 <div class="section level3">
 <h3 id="new-features-0-4-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0"></a></h3>
-<ul><li>Add <code><a href="../reference/plot_oplsda.html">plot_oplsda()</a></code> to plot OPLS-DA plot from <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> or <code><a href="https://glycoverse.github.io/glystats/reference/gly_oplsda.html" class="external-link">glystats::gly_oplsda()</a></code> results.</li>
-<li>Add <code><a href="../reference/plot_plsda.html">plot_plsda()</a></code> to plot PLS-DA plot from <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> or <code><a href="https://glycoverse.github.io/glystats/reference/gly_plsda.html" class="external-link">glystats::gly_plsda()</a></code> results.</li>
-<li>Add <code>plot_enrich()</code> to plot dotplot, barplot, or network plot from <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> or <code>glystats</code> enrichment functions (<code>glystats::gly_enrich_go()</code>, <code>glystats::gly_enrich_kegg()</code>, <code>glystats::gly_enrich_reactome()</code>).</li>
+<ul><li>Add <code><a href="../reference/plot_oplsda.html">plot_oplsda()</a></code> to plot OPLS-DA plot from <code>glyexp::experiment()</code> or <code><a href="https://glycoverse.github.io/glystats/reference/gly_oplsda.html" class="external-link">glystats::gly_oplsda()</a></code> results.</li>
+<li>Add <code><a href="../reference/plot_plsda.html">plot_plsda()</a></code> to plot PLS-DA plot from <code>glyexp::experiment()</code> or <code><a href="https://glycoverse.github.io/glystats/reference/gly_plsda.html" class="external-link">glystats::gly_plsda()</a></code> results.</li>
+<li>Add <code>plot_enrich()</code> to plot dotplot, barplot, or network plot from <code>glyexp::experiment()</code> or <code>glystats</code> enrichment functions (<code>glystats::gly_enrich_go()</code>, <code>glystats::gly_enrich_kegg()</code>, <code>glystats::gly_enrich_reactome()</code>).</li>
 <li>
 <code><a href="../reference/plot_corrplot.html">plot_corrplot()</a></code> now supports <code><a href="https://glycoverse.github.io/glystats/reference/gly_cor.html" class="external-link">glystats::gly_cor()</a></code> results.</li>
 <li>

@@ -13,6 +13,8 @@ plot_bubble(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -27,6 +29,8 @@ autoplot(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -75,15 +79,25 @@ autoplot(
   request unadjusted p-values (`"p_val"`). If adjusted p-values were not
   computed, request `"p_val"`. The plot does not adjust p-values.
 
+- alpha:
+
+  Point opacity, from 0 to 1.
+
+- max_size:
+
+  Maximum size of the area-scaled points in millimetres. The relative
+  areas and the underlying effect sizes are unchanged.
+
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -98,8 +112,8 @@ autoplot(
   Color vector. Unsigned plots use the first color, or the default
   glyvis blue. Signed plots accept colors for `"Negative"`, `"Zero"` and
   `"Positive"`; an unnamed palette follows this order. Defaults are
-  orange, glyvis blue, and dark blue, respectively. Missing effects use
-  the default glyvis blue. All points use alpha 0.3.
+  blue, grey and vermilion. An open, dark grey ring indicates a missing
+  magnitude.
 
 - object:
 

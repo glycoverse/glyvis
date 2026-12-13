@@ -21,6 +21,7 @@ plot_boxplot(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -41,6 +42,7 @@ plot_boxplot(
   log_transform = NULL,
   variables = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -68,7 +70,8 @@ plot_boxplot(
 
 - ncol:
 
-  Number of facet columns. `NULL` chooses up to three columns.
+  Number of facet columns. `NULL` uses a near-square layout. The `width`
+  and `height` arguments apply to each panel.
 
 - label_width:
 
@@ -93,17 +96,24 @@ plot_boxplot(
 
   Whether to show observations as jittered points. Boxes show medians
   and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-  only when `points = FALSE`.
+  only when `points = FALSE`. Points use reproducible horizontal jitter.
+  Missing observations are omitted from both layers.
+
+- point_position:
+
+  Draw observations `"beside"` each box (default) to keep the median
+  visible, or `"overlay"` them on the box.
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -115,12 +125,14 @@ plot_boxplot(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/dev/reference/theme_glyvis.md).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 - variables:
 

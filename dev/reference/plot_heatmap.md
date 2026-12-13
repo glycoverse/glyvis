@@ -23,7 +23,10 @@ plot_heatmap(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -44,7 +47,10 @@ plot_heatmap(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -91,6 +97,22 @@ plot_heatmap(
   Whether to display column labels. `NULL` displays them automatically
   for at most 40 samples.
 
+- annotation_col:
+
+  Optional column in `colData(x)` for a categorical sample strip. The
+  strip follows the filtered and clustered sample order.
+
+- annotation_palette:
+
+  Optional colours for the sample strip. Name the colours by group to
+  use the same assignments across figures.
+
+- raster:
+
+  Draw cells as a raster. `NULL` uses a raster above 10,000 cells. Set
+  to `FALSE` for vector tiles at any size. Text and trees remain vector
+  elements on vector devices.
+
 - na_col:
 
   Color for missing values.
@@ -106,13 +128,14 @@ plot_heatmap(
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -124,12 +147,14 @@ plot_heatmap(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/dev/reference/theme_glyvis.md).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 

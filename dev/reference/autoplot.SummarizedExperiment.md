@@ -3,13 +3,9 @@
 Visualization for
 [`glyexp::GlycomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycomicSE.html),
 [`glyexp::GlycoproteomicSE()`](https://glycoverse.github.io/glyexp/reference/GlycoproteomicSE.html),
-and other compatible `SummarizedExperiment` objects. Possible `type`s of
-plots:
-
-- "heatmap": (Default) Expression heatmap with columns as samples and
-  rows as variables.
-
-- "boxplot": Boxplot of expression values for each sample.
+and other compatible `SummarizedExperiment` objects. `type = "heatmap"`
+displays variables in rows and samples in columns. `type = "boxplot"`
+compares sample groups within each variable.
 
 ## Usage
 
@@ -28,8 +24,12 @@ autoplot(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   points = TRUE,
+  point_position = "beside",
   ncol = NULL,
   label_width = 24,
   scales = "free_y",
@@ -97,6 +97,22 @@ autoplot(
   Whether to display column labels. `NULL` displays them automatically
   for at most 40 samples.
 
+- annotation_col:
+
+  Optional column in `colData(x)` for a categorical sample strip. The
+  strip follows the filtered and clustered sample order.
+
+- annotation_palette:
+
+  Optional colours for the sample strip. Name the colours by group to
+  use the same assignments across figures.
+
+- raster:
+
+  Draw cells as a raster. `NULL` uses a raster above 10,000 cells. Set
+  to `FALSE` for vector tiles at any size. Text and trees remain vector
+  elements on vector devices.
+
 - na_col:
 
   Color for missing values.
@@ -105,11 +121,18 @@ autoplot(
 
   Whether to show observations as jittered points. Boxes show medians
   and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-  only when `points = FALSE`.
+  only when `points = FALSE`. Points use reproducible horizontal jitter.
+  Missing observations are omitted from both layers.
+
+- point_position:
+
+  Draw observations `"beside"` each box (default) to keep the median
+  visible, or `"overlay"` them on the box.
 
 - ncol:
 
-  Number of facet columns. `NULL` chooses up to three columns.
+  Number of facet columns. `NULL` uses a near-square layout. The `width`
+  and `height` arguments apply to each panel.
 
 - label_width:
 
@@ -123,13 +146,14 @@ autoplot(
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -141,12 +165,14 @@ autoplot(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/dev/reference/theme_glyvis.md).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 
@@ -156,8 +182,9 @@ A `tidyplot` object, also inheriting from `ggplot`.
 
 Heatmap options (`scale`, `cluster_rows`, `cluster_cols`,
 `row_cluster_tree`, `col_cluster_tree`, `show_rownames`,
-`show_colnames`, `na_col`) apply only to `type = "heatmap"`. Boxplot
-options (`points`, `ncol`, `label_width`, `scales`) apply only to
+`show_colnames`, `annotation_col`, `annotation_palette`, `raster`,
+`na_col`) apply only to `type = "heatmap"`. Boxplot options (`points`,
+`point_position`, `ncol`, `label_width`, `scales`) apply only to
 `type = "boxplot"`.
 
 `fortify()` returns `.sample` and `.variable` axis identifiers and an
