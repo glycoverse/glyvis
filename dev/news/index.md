@@ -2,6 +2,10 @@
 
 ## glyvis (development version)
 
+## glyvis 0.11.0
+
+### Plot styling and layout
+
 - All `plot_*()` and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   methods use a shared theme, stable group colours and plot sizes that
@@ -10,6 +14,28 @@
   and
   [`glyvis_palette()`](https://glycoverse.github.io/glyvis/dev/reference/theme_glyvis.md)
   to match companion ggplot2 panels. (#40)
+- [`plot_boxplot()`](https://glycoverse.github.io/glyvis/dev/reference/plot_boxplot.md)
+  places observations beside the boxes with reproducible jitter. Use
+  `point_position = "overlay"` to draw them over the boxes. (#40)
+- Ranked plots use rank ticks when names would overlap. Plots show zero
+  p-values at a defined position. (#40)
+
+### Plot options and annotations
+
+- Glycan pies use `layout` and `digits` to position annotations and
+  format percentages. Glycan bar plots support direct value labels with
+  `label`. (#40)
+- [`plot_bubble()`](https://glycoverse.github.io/glyvis/dev/reference/plot_bubble.md)
+  separates effect direction from magnitude and adds `alpha` and
+  `max_size`. (#40)
+- [`plot_heatmap()`](https://glycoverse.github.io/glyvis/dev/reference/plot_heatmap.md)
+  can display a sample annotation strip with `annotation_col` and
+  `annotation_palette`. It shares raster and missing-value controls with
+  [`plot_corrplot()`](https://glycoverse.github.io/glyvis/dev/reference/plot_corrplot.md),
+  which also supports `show_names` and contrasting cell labels. (#40)
+- [`plot_logo()`](https://glycoverse.github.io/glyvis/dev/reference/plot_logo.md)
+  uses a residue colour key that can be hidden with
+  `show_legend = FALSE`. (#40)
 - [`plot_pca()`](https://glycoverse.github.io/glyvis/dev/reference/plot_pca.md),
   [`plot_plsda()`](https://glycoverse.github.io/glyvis/dev/reference/plot_plsda.md),
   [`plot_oplsda()`](https://glycoverse.github.io/glyvis/dev/reference/plot_oplsda.md),
@@ -19,33 +45,14 @@
   [`plot_volcano()`](https://glycoverse.github.io/glyvis/dev/reference/plot_volcano.md)
   accept selected IDs in `label`. Long labels can use a numbered key.
   PCA, t-SNE and UMAP preserve equal distances along both axes. (#40)
-- [`plot_volcano()`](https://glycoverse.github.io/glyvis/dev/reference/plot_volcano.md)
-  counts points by threshold status. Ranked plots use rank ticks when
-  names would overlap. Reported zero p-values have an explicit display
-  position. (#40)
 - [`plot_roc()`](https://glycoverse.github.io/glyvis/dev/reference/plot_roc.md)
   adds AUC values to curve legends and can show supplied 95% confidence
   intervals on dot plots. Use `show_auc` and `show_ci` to control them.
   (#40)
-- [`plot_boxplot()`](https://glycoverse.github.io/glyvis/dev/reference/plot_boxplot.md)
-  places observations beside the boxes with reproducible jitter. Use
-  `point_position = "overlay"` to draw them over the boxes. (#40)
-- [`plot_heatmap()`](https://glycoverse.github.io/glyvis/dev/reference/plot_heatmap.md)
-  can display a sample annotation strip with `annotation_col` and
-  `annotation_palette`. It shares raster and missing-value controls with
-  [`plot_corrplot()`](https://glycoverse.github.io/glyvis/dev/reference/plot_corrplot.md),
-  which also supports `show_names` and contrasting cell labels. (#40)
-- [`plot_bubble()`](https://glycoverse.github.io/glyvis/dev/reference/plot_bubble.md)
-  separates effect direction from magnitude and adds `alpha` and
-  `max_size`.
-  [`plot_logo()`](https://glycoverse.github.io/glyvis/dev/reference/plot_logo.md)
-  uses a residue colour key that can be hidden with
-  `show_legend = FALSE`. (#40)
-- Glycan pies use `layout` and `digits` to position annotations and
-  format percentages. Glycan bar plots support direct value labels with
-  `label`.
-  [`plot_top10_bar()`](https://glycoverse.github.io/glyvis/dev/reference/plot_top10_bar.md)
+- [`plot_top10_bar()`](https://glycoverse.github.io/glyvis/dev/reference/plot_top10_bar.md)
   aligns both rankings on a shared scale. (#40)
+- [`plot_volcano()`](https://glycoverse.github.io/glyvis/dev/reference/plot_volcano.md)
+  counts points by threshold status. (#40)
 
 ## glyvis 0.10.0
 
