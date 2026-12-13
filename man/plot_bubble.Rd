@@ -10,6 +10,8 @@ plot_bubble(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -23,6 +25,8 @@ plot_bubble(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -53,6 +57,11 @@ limited to ten rows.}
 explicitly request unadjusted p-values (\code{"p_val"}). If adjusted p-values
 were not computed, request \code{"p_val"}. The plot does not adjust p-values.}
 
+\item{alpha}{Point opacity, from 0 to 1.}
+
+\item{max_size}{Maximum size of the area-scaled points in millimetres.
+The relative areas and the underlying effect sizes are unchanged.}
+
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
 \item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
@@ -66,8 +75,8 @@ These are not export-page dimensions.}
 \item{palette}{Color vector. Unsigned plots use the first color, or the
 default glyvis blue. Signed plots accept colors for \code{"Negative"},
 \code{"Zero"} and \code{"Positive"}; an unnamed palette follows this order.
-Defaults are orange, glyvis blue, and dark blue, respectively. Missing
-effects use the default glyvis blue. All points use alpha 0.3.}
+Defaults are blue, grey and vermilion. An open, dark grey ring
+indicates a missing magnitude.}
 
 \item{object}{A set-test result from \code{\link[glystats:gly_set_test]{glystats::gly_set_test()}}.}
 }

@@ -45,8 +45,8 @@ test_that("set bubbles use original p-values and unsigned Mahalanobis effects", 
   expect_match(p$labels$caption, "Reported P = 0 shown at x = 4", fixed = TRUE)
   b <- ggplot2::ggplot_build(p)
   expect_equal(b$data[[1]]$x, c(3, -log10(0.05), 4))
-  expect_equal(b$data[[1]]$colour, rep("#0072B2", 3))
-  expect_equal(b$data[[1]]$alpha, rep(0.3, 3))
+  expect_equal(b$data[[1]]$colour, rep(glyvis_palette(1), 3))
+  expect_equal(b$data[[1]]$alpha, rep(0.85, 3))
   expect_equal(unname(b$data[[1]]$size^2 / b$data[[1]]$size[3]^2), c(2, 4, 1))
   expect_equal(
     as.character(b$layout$panel_params[[1]]$y$get_labels()),
@@ -106,10 +106,10 @@ test_that("raw, unavailable and extreme p-values do not invent significance", {
     c("Zero", "Negative", "Positive")
   )
   b <- ggplot2::ggplot_build(p)
-  expect_equal(b$data[[1]]$colour, c("#B14A18", "#216698"))
-  expect_equal(b$data[[1]]$alpha, c(0.3, 0.3))
-  expect_equal(b$data[[2]]$colour, "#0072B2")
-  expect_equal(b$data[[2]]$alpha, 0.3)
+  expect_equal(b$data[[1]]$colour, glyvis_palette(2))
+  expect_equal(b$data[[1]]$alpha, c(0.85, 0.85))
+  expect_equal(b$data[[2]]$colour, .glyvis_neutral)
+  expect_equal(b$data[[2]]$alpha, 0.85)
 
   missing_only <- plot_bubble(fit, p_col = "p_val", variables = "unknown")
   expect_no_warning(ggplot2::ggplot_build(missing_only))
@@ -144,13 +144,13 @@ test_that("supplied effects, unavailable effects and unsigned effects stay disti
   expect_match(k$labels$caption, "Open circle", fixed = TRUE)
   k_open <- ggplot2::ggplot_build(k)$data[[2]]
   expect_equal(k_open$shape, 1)
-  expect_equal(k_open$colour, "#0072B2")
-  expect_equal(k_open$alpha, 0.3)
+  expect_equal(k_open$colour, .glyvis_muted)
+  expect_equal(k_open$alpha, 0.85)
   a <- plot_bubble(bubble_fixture("ancova", fits$ancova))
   a_points <- ggplot2::ggplot_build(a)$data[[1]]
   expect_equal(a_points$size, c(2, 2))
-  expect_equal(a_points$colour, rep("#0072B2", 2))
-  expect_equal(a_points$alpha, rep(0.3, 2))
+  expect_equal(a_points$colour, rep(glyvis_palette(1), 2))
+  expect_equal(a_points$alpha, rep(0.85, 2))
   expect_null(a$scales$get_scales("size"))
   expect_match(a$labels$caption, "uniform size", fixed = TRUE)
 })
@@ -300,4 +300,37 @@ test_that("explicit variables keep all tests for a multiple-term feature", {
   fit <- bubble_fixture("linear_model", model)
   expect_equal(nrow(plot_bubble(fit)$data), 10L)
   expect_equal(plot_bubble(fit, variables = "feature")$data$p, model$p_adj)
+})
+
+test_that("bubble controls preserve area and use a single direction guide", {
+  df <- tibble::tibble(
+    variable = letters[1:3],
+    effect_size = c(-1, 2, 4),
+    p_adj = c(.03, .01, .05)
+  )
+  p <- plot_bubble(
+    bubble_fixture("ttest", df),
+    max_size = 4,
+    alpha = .7,
+    palette = c("navy", "grey", "orange")
+  )
+  d <- ggplot2::layer_data(p)
+  expect_equal(d$size^2, c(4, 8, 16))
+  expect_equal(d$alpha, rep(.7, 3))
+  expect_equal(d$colour, c("navy", "orange", "orange"))
+  expect_length(ggplot2::ggplot_build(p)$plot$guides$guides, 2)
+  expect_no_warning(ggplot2::ggplotGrob(p))
+  sets <- tibble::tibble(
+    set_id = letters[1:3],
+    effect_size = 1:3,
+    p_adj = df$p_adj,
+    status = "ok"
+  )
+  p <- autoplot(bubble_fixture("set_test", sets), max_size = 6, alpha = .4)
+  expect_equal(max(ggplot2::layer_data(p)$size), 6)
+  expect_equal(unique(ggplot2::layer_data(p)$alpha), .4)
+  expect_error(
+    plot_bubble(bubble_fixture("ttest", df), max_size = 0),
+    "max_size"
+  )
 })
