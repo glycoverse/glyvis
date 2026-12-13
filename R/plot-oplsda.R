@@ -257,8 +257,7 @@ plot_oplsda.SummarizedExperiment <- function(
     top_n = top_n,
     ...
   ) +
-    coord_flip() +
-    labs(x = "Variable", y = "VIP score")
+    labs(y = "VIP score")
 }
 
 .plot_oplsda_variance <- function(object, ...) {
@@ -268,7 +267,7 @@ plot_oplsda.SummarizedExperiment <- function(
     "prop_var_explained",
     ...
   ) +
-    labs(x = "Component", y = "Proportion of variance explained")
+    labs(x = "Component", y = "Variance explained")
 }
 
 .plot_oplsda_splot <- function(
@@ -298,12 +297,7 @@ plot_oplsda.SummarizedExperiment <- function(
     palette = palette,
     ...
   ) +
-    geom_hline(
-      yintercept = c(-0.5, 0.5),
-      linetype = "22",
-      colour = .glyvis_muted,
-      linewidth = 0.25
-    ) +
+    .glyvis_hline(c(-0.5, 0.5)) +
     labs(x = "Predictive loading 1", y = "Correlation with p1")
 }
 

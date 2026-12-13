@@ -12,6 +12,8 @@ plot_roc(
   type = "roc",
   auc_cutoff = 0.5,
   top_n = NULL,
+  show_auc = TRUE,
+  show_ci = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -27,6 +29,8 @@ plot_roc(
   type = "roc",
   auc_cutoff = 0.5,
   top_n = NULL,
+  show_auc = TRUE,
+  show_ci = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -42,6 +46,8 @@ plot_roc(
   auc_cutoff = 0.5,
   stats_args = list(),
   top_n = NULL,
+  show_auc = TRUE,
+  show_ci = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -62,6 +68,12 @@ plot_roc(
 \item{top_n}{Number of variables to retain when \code{type = "dotplot"}. \code{NULL}
 retains all variables; a positive integer selects the largest AUC values.
 Does not affect ROC curves.}
+
+\item{show_auc}{Include the supplied area under the curve in each curve's
+legend label. Defaults to \code{TRUE}.}
+
+\item{show_ci}{Draw 95\% confidence intervals on dot plots where both
+\code{auc_ci_low} and \code{auc_ci_high} are available. Defaults to \code{TRUE}.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
@@ -89,7 +101,7 @@ A \code{tidyplot} object, also inheriting from \code{ggplot}.
 \description{
 Draw ROC curves.
 Only two groups are allowed.
-At most 10 variables can be plotted.
+At most 10 variables can be plotted as curves.
 Currently supported data types:
 \itemize{
 \item \code{glystats_roc_res}: Result from \code{\link[glystats:gly_roc]{glystats::gly_roc()}}.

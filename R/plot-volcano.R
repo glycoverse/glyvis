@@ -21,6 +21,13 @@
 #' When only some fold changes are missing, the available values are plotted
 #' without changing the supplied results.
 #'
+#' @details
+#' The legend counts points in each class. "Other" includes all measured
+#' points that miss either cutoff (stored as `"Unchanged"` in `data$status`).
+#' A reported zero p-value is plotted one unit above the largest finite
+#' negative log p-value or threshold, with the position noted in the caption.
+#' The input p-values are unchanged.
+#'
 #' @param x An object to be plotted.
 #' @param log2fc_cutoff The log2 fold change cutoff. Defaults to 1.
 #' @param p_cutoff The p-value cutoff. Defaults to 0.05.

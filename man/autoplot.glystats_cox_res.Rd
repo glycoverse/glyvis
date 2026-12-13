@@ -29,7 +29,8 @@
 Can also be "p_val" (raw p-values without multiple testing correction).}
 
 \item{top_n}{Number of variables to retain. \code{NULL} retains all variables;
-a positive integer selects the smallest plotted p-values.}
+a positive integer selects the smallest plotted p-values. Dense plots
+show rank ticks in place of overlapping variable IDs.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 

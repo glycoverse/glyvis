@@ -1,7 +1,7 @@
 #' Plots for ROC Analysis
 #'
 #' Visualization for results from [glystats::gly_roc()] (`glystats_roc_res` objects).
-#' At most 10 variables can be plotted.
+#' At most 10 variables can be plotted as curves.
 #'
 #' @param object A `glystats_roc_res` object.
 #' @param type "dotplot" or "roc". Defaults to "dotplot".
@@ -18,6 +18,8 @@ autoplot.glystats_roc_res <- function(
   type = "dotplot",
   auc_cutoff = 0.5,
   top_n = NULL,
+  show_auc = TRUE,
+  show_ci = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -37,6 +39,8 @@ autoplot.glystats_roc_res <- function(
     fontsize = fontsize,
     family = family,
     palette = palette,
-    top_n = top_n
+    top_n = top_n,
+    show_auc = show_auc,
+    show_ci = show_ci
   )
 }

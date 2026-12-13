@@ -186,17 +186,20 @@ glyvis_colors <- c(
 
 # Estimate a compact guide layout from the longest key, keeping long glycan
 # identifiers intact whenever possible. Only the display labels are wrapped.
-.glyvis_legend <- function(p, group, key_width = 5) {
+.glyvis_legend <- function(p, group, key_width = 5, labels = NULL) {
   if (is.null(group) || is.numeric(group)) {
     return(p)
   }
-  labels <- unique(as.character(group))
+  if (is.null(labels)) {
+    labels <- unique(as.character(group))
+    names(labels) <- labels
+  }
   width <- p$tidyplot$width
   if (is.na(width)) {
     width <- 60
   }
   char_mm <- p$theme$legend.text$size / .pt * 0.57
-  available <- max(8, floor((width - key_width - 3) / char_mm))
+  available <- max(8, floor((width + 3 - key_width) / char_mm))
   widths <- key_width + 3 + nchar(labels, keepNA = FALSE) * char_mm
   columns <- if (sum(widths) <= width + 8) {
     length(labels)
@@ -206,7 +209,7 @@ glyvis_colors <- c(
   guide <- guide_legend(ncol = max(1, columns))
   for (name in c("colour", "fill")) {
     scale <- p$scales$get_scales(name)
-    scale$labels <- function(x) .glyvis_wrap(x, available)
+    scale$labels <- function(x) .glyvis_wrap(labels[as.character(x)], available)
   }
   p + guides(colour = guide, fill = guide)
 }

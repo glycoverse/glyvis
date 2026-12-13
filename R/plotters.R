@@ -76,33 +76,6 @@
   ]
 }
 
-.glyvis_dotchart <- function(df, x, y, top_n = NULL, palette = NULL, ...) {
-  df <- .glyvis_top(df, df[[y]], top_n)
-  df[[x]] <- factor(df[[x]], levels = unique(df[[x]][order(df[[y]])]))
-  group <- if ("candidate" %in% names(df)) "candidate" else NULL
-  if (!is.null(group)) {
-    df$candidate <- factor(
-      df$candidate,
-      levels = c(FALSE, TRUE),
-      labels = c("Below cutoff", "Selected")
-    )
-  }
-  .glyvis_plot(df, x, y, group, palette = palette, ...) |>
-    tidyplots::add_data_points(size = 2) |>
-    tidyplots::add(coord_flip())
-}
-
-.glyvis_barplot <- function(df, x, y, ordered = FALSE, top_n = NULL, ...) {
-  df <- .glyvis_top(df, df[[y]], top_n)
-  if (ordered) {
-    df[[x]] <- factor(
-      df[[x]],
-      levels = unique(df[[x]][order(df[[y]])])
-    )
-  }
-  .glyvis_plot(df, x, y, ...) |> tidyplots::add_sum_bar()
-}
-
 .glyvis_volcano <- function(
   df,
   p_col,
@@ -129,7 +102,8 @@
       class = "glyvis_missing_log2fc"
     )
   }
-  df$neglog10p <- -log10(pmax(df[[p_col]], .Machine$double.xmin))
+  values <- .glyvis_p_scores(df, p_col, p_cutoff)
+  df <- values$data
   df$status <- ifelse(
     df[[p_col]] < p_cutoff & df[[log2fc_col]] > log2fc_cutoff,
     "Up",
@@ -139,6 +113,7 @@
       "Unchanged"
     )
   )
+  df$status[is.na(df[[p_col]]) | is.na(df[[log2fc_col]])] <- NA_character_
   df$status <- factor(df$status, levels = c("Down", "Unchanged", "Up"))
   if (is.null(palette)) {
     palette <- .glyvis_signed(levels(df$status))
@@ -146,7 +121,7 @@
   p <- .glyvis_scatter(
     df,
     log2fc_col,
-    "neglog10p",
+    values$score,
     "status",
     shapes = FALSE,
     label_col = id_col,
@@ -156,48 +131,41 @@
     palette = palette,
     ...
   )
-  p <- tidyplots::add_reference_lines(
-    p,
-    x = c(-log2fc_cutoff, log2fc_cutoff),
-    color = "grey60"
-  )
-  if (p_cutoff > 0) {
-    p <- tidyplots::add_reference_lines(
-      p,
-      y = -log10(p_cutoff),
-      color = "grey60"
+  # A grey point can miss either threshold. Avoid claiming no change.
+  counts <- table(df$status)
+  display <- c(Down = "Down", Unchanged = "Other", Up = "Up")
+  for (name in c("colour", "fill")) {
+    scale <- p$scales$get_scales(name)
+    scale$na.translate <- FALSE
+    scale$labels <- function(x) sprintf("%s (%d)", display[x], counts[x])
+  }
+  p <- p +
+    guides(colour = guide_legend(nrow = 1), fill = guide_legend(nrow = 1))
+  x_axis <- p$scales$get_scales("x")
+  x_axis$limits <- function(x) {
+    bound <- max(abs(x), na.rm = TRUE)
+    if (!is.finite(bound) || bound == 0) {
+      bound <- 1
+    }
+    c(-bound, bound)
+  }
+  y_axis <- p$scales$get_scales("y")
+  y_axis$limits <- function(y) range(0, y, finite = TRUE)
+  y_axis$expand <- expansion(mult = c(0.04, 0.08))
+  p <- p +
+    geom_vline(
+      xintercept = unique(c(-log2fc_cutoff, log2fc_cutoff)),
+      colour = "#788796",
+      linewidth = 0.28,
+      linetype = "42"
     )
+  if (p_cutoff > 0) {
+    p <- p + .glyvis_hline(-log10(p_cutoff))
   }
   p +
     labs(
       x = expression(log[2] ~ "fold change"),
-      y = if (p_col == "p_adj") {
-        expression(-log[10] ~ "adjusted P")
-      } else {
-        expression(-log[10] ~ P)
-      }
+      y = .glyvis_p_label(p_col),
+      caption = values$caption
     )
-}
-
-.glyvis_roc <- function(df, id_col = "variable", ...) {
-  df$false_positive_rate <- 1 - df$specificity
-  .glyvis_plot(df, "false_positive_rate", "sensitivity", id_col, ...) |>
-    tidyplots::add(geom_path(linewidth = 0.65)) |>
-    tidyplots::add(geom_abline(
-      linetype = "dashed",
-      color = "grey65",
-      linewidth = 0.35
-    )) |>
-    tidyplots::add(coord_equal(xlim = c(0, 1), ylim = c(0, 1))) |>
-    tidyplots::add(labs(x = "1 - Specificity", y = "Sensitivity"))
-}
-
-.glyvis_forest <- function(df, estimate, lower, upper, ...) {
-  .glyvis_plot(df, estimate, "variable", ...) |>
-    tidyplots::add_data_points(size = 2) |>
-    tidyplots::add(geom_errorbar(
-      aes(xmin = .data[[lower]], xmax = .data[[upper]]),
-      orientation = "y",
-      width = 0.2
-    ))
 }

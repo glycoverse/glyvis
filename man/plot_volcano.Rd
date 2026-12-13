@@ -163,6 +163,13 @@ Differential expression analysis is first performed using \code{\link[glystats:g
 (controlled by the \code{test} argument), then the result is plotted.
 }
 }
+\details{
+The legend counts points in each class. "Other" includes all measured
+points that miss either cutoff (stored as \code{"Unchanged"} in \code{data$status}).
+A reported zero p-value is plotted one unit above the largest finite
+negative log p-value or threshold, with the position noted in the caption.
+The input p-values are unchanged.
+}
 \section{Fold-change availability}{
 
 A volcano plot requires at least one non-missing \code{log2fc} value in the
