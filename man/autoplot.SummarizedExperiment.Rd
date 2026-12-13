@@ -95,18 +95,19 @@ The \code{width} and \code{height} arguments apply to each panel.}
 \item{scales}{Facet axis scales, passed to \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Defaults
 to \code{"free_y"}; use \code{"fixed"} for comparisons across facets.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
 uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
 colours even when a level is absent. Blue and vermilion encode negative
 and positive effects. Standardized heatmaps and correlations use a
@@ -119,11 +120,8 @@ A \code{tidyplot} object, also inheriting from \code{ggplot}.
 \description{
 Visualization for \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}}, \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}},
 and other compatible \code{SummarizedExperiment} objects.
-Possible \code{type}s of plots:
-\itemize{
-\item "heatmap": (Default) Expression heatmap with columns as samples and rows as variables.
-\item "boxplot": Boxplot of expression values for each sample.
-}
+\code{type = "heatmap"} displays variables in rows and samples in columns.
+\code{type = "boxplot"} compares sample groups within each variable.
 }
 \details{
 Heatmap options (\code{scale}, \code{cluster_rows}, \code{cluster_cols},
