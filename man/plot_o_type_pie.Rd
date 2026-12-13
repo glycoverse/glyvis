@@ -8,6 +8,8 @@ plot_o_type_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   core_set = "4cores",
   title = NULL,
   width = NULL,
@@ -30,6 +32,14 @@ Abundance weighting uses \code{\link[glydet:wsum]{glydet::wsum()}} to sum the or
 abundances over all rows and samples. Duplicate measurements contribute
 their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.}
+
+\item{layout}{Pie labels can surround the sectors (\code{"radial"}) or form
+an aligned key (\code{"key"}). \code{"auto"} uses the key for more than four
+categories, a single category, or any share below 4\%. Automatic dimensions
+account for the size of both text and cartoons.}
+
+\item{digits}{Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.}
 
 \item{core_set}{Either \code{"4cores"} (default), showing Core 1-4, or
 \code{"8cores"}, showing Core 1-8.}

@@ -8,6 +8,8 @@ plot_fuc_sia_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -28,6 +30,14 @@ counts distinct compositions, or distinct combinations of \code{protein},
 sums raw, linear-scale abundances across all rows and samples, including
 duplicate measurements. Missing abundances are omitted; negative and
 infinite values and recorded non-raw scales are rejected.}
+
+\item{layout}{Pie labels can surround the sectors (\code{"radial"}) or form
+an aligned key (\code{"key"}). \code{"auto"} uses the key for more than four
+categories, a single category, or any share below 4\%. Automatic dimensions
+account for the size of both text and cartoons.}
+
+\item{digits}{Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 

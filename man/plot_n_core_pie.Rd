@@ -11,6 +11,8 @@ plot_n_core_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -23,6 +25,8 @@ plot_n_type_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -35,6 +39,8 @@ plot_n_branch_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -70,11 +76,19 @@ abundances over all rows and samples. Duplicate measurements contribute
 their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.}
 
+\item{layout}{Pie labels can surround the sectors (\code{"radial"}) or form
+an aligned key (\code{"key"}). \code{"auto"} uses the key for more than four
+categories, a single category, or any share below 4\%. Automatic dimensions
+account for the size of both text and cartoons.}
+
+\item{digits}{Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.}
+
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
-\item{width, height}{Plot-area dimensions in millimetres. With \code{NULL}, both
-dimensions default to 50 mm, except that the branch bar plot widens to
-fit its x-axis labels. Use \code{NA} to fill the available device dimension.}
+\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
+tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
+These are not export-page dimensions.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
@@ -99,9 +113,6 @@ Summarize an N-glycan experiment across all samples, with glycan cartoons
 drawn by \code{\link[glydraw:geom_glycan]{glydraw::geom_glycan()}}.
 }
 \details{
-Pie annotations scale with the
-panel size; core labels are split across lines to avoid crowding.
-
 \code{plot_n_core_pie()} separates core fucosylation and bisecting GlcNAc into
 four combinations. Antennal fucose does not count as core fucose.
 \code{plot_n_type_pie()} uses \code{\link[glydet:n_glycan_type]{glydet::n_glycan_type()}} with
