@@ -17,8 +17,12 @@
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   points = TRUE,
+  point_position = "beside",
   ncol = NULL,
   label_width = 24,
   scales = "free_y",
@@ -63,35 +67,52 @@ be computed.}
 \item{show_colnames}{Whether to display column labels. \code{NULL} displays them
 automatically for at most 40 samples.}
 
+\item{annotation_col}{Optional column in \code{colData(x)} for a categorical
+sample strip. The strip follows the filtered and clustered sample order.}
+
+\item{annotation_palette}{Optional colours for the sample strip. Name the
+colours by group to use the same assignments across figures.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
+
 \item{na_col}{Color for missing values.}
 
 \item{points}{Whether to show observations as jittered points. Boxes show
 medians and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-only when \code{points = FALSE}.}
+only when \code{points = FALSE}. Points use reproducible horizontal jitter.
+Missing observations are omitted from both layers.}
 
-\item{ncol}{Number of facet columns. \code{NULL} chooses up to three columns.}
+\item{point_position}{Draw observations \code{"beside"} each box (default)
+to keep the median visible, or \code{"overlay"} them on the box.}
+
+\item{ncol}{Number of facet columns. \code{NULL} uses a near-square layout.
+The \code{width} and \code{height} arguments apply to each panel.}
 
 \item{label_width}{Width used to wrap facet labels without truncation.}
 
 \item{scales}{Facet axis scales, passed to \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Defaults
 to \code{"free_y"}; use \code{"fixed"} for comparisons across facets.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{tidyplot} object, also inheriting from \code{ggplot}.
@@ -99,17 +120,14 @@ A \code{tidyplot} object, also inheriting from \code{ggplot}.
 \description{
 Visualization for \code{\link[glyexp:GlycomicSE]{glyexp::GlycomicSE()}}, \code{\link[glyexp:GlycoproteomicSE]{glyexp::GlycoproteomicSE()}},
 and other compatible \code{SummarizedExperiment} objects.
-Possible \code{type}s of plots:
-\itemize{
-\item "heatmap": (Default) Expression heatmap with columns as samples and rows as variables.
-\item "boxplot": Boxplot of expression values for each sample.
-}
+\code{type = "heatmap"} displays variables in rows and samples in columns.
+\code{type = "boxplot"} compares sample groups within each variable.
 }
 \details{
 Heatmap options (\code{scale}, \code{cluster_rows}, \code{cluster_cols},
 \code{row_cluster_tree}, \code{col_cluster_tree}, \code{show_rownames}, \code{show_colnames},
-\code{na_col}) apply only to \code{type = "heatmap"}.
-Boxplot options (\code{points}, \code{ncol}, \code{label_width}, \code{scales}) apply only to
+\code{annotation_col}, \code{annotation_palette}, \code{raster}, \code{na_col}) apply only to \code{type = "heatmap"}.
+Boxplot options (\code{points}, \code{point_position}, \code{ncol}, \code{label_width}, \code{scales}) apply only to
 \code{type = "boxplot"}.
 
 \code{fortify()} returns \code{.sample} and \code{.variable}

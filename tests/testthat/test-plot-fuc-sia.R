@@ -108,3 +108,13 @@ test_that("pies build with zero categories and common appearance options", {
     expect_error(plot_fuc_sia_pie(x, unsupported = TRUE), "must be empty")
   }
 })
+
+test_that("radial labels keep the four Fuc and Sia combinations distinct", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  vdiffr::expect_doppelganger(
+    "Four composition categories",
+    plot_fuc_sia_pie(fuc_sia_fixture(), weight = "abundance")
+  )
+})

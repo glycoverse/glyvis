@@ -44,24 +44,27 @@
 Can also be "p_val" (raw p-values without multiple testing correction).}
 
 \item{top_n}{Number of variables to retain. \code{NULL} retains all variables;
-a positive integer selects the smallest plotted p-values.}
+a positive integer selects the smallest plotted p-values. Dense plots
+show rank ticks in place of overlapping variable IDs.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{tidyplot} object, also inheriting from \code{ggplot}.

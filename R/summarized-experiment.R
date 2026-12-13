@@ -2,9 +2,8 @@
 #'
 #' Visualization for [glyexp::GlycomicSE()], [glyexp::GlycoproteomicSE()],
 #' and other compatible `SummarizedExperiment` objects.
-#' Possible `type`s of plots:
-#' - "heatmap": (Default) Expression heatmap with columns as samples and rows as variables.
-#' - "boxplot": Boxplot of expression values for each sample.
+#' `type = "heatmap"` displays variables in rows and samples in columns.
+#' `type = "boxplot"` compares sample groups within each variable.
 #'
 #' @param object A supported Glycoverse data container.
 #' @param type The type of plot, one of "heatmap" (default) or "boxplot".
@@ -19,8 +18,8 @@
 #'
 #' @details Heatmap options (`scale`, `cluster_rows`, `cluster_cols`,
 #'   `row_cluster_tree`, `col_cluster_tree`, `show_rownames`, `show_colnames`,
-#'   `na_col`) apply only to `type = "heatmap"`.
-#'   Boxplot options (`points`, `ncol`, `label_width`, `scales`) apply only to
+#'   `annotation_col`, `annotation_palette`, `raster`, `na_col`) apply only to `type = "heatmap"`.
+#'   Boxplot options (`points`, `point_position`, `ncol`, `label_width`, `scales`) apply only to
 #'   `type = "boxplot"`.
 #'
 #'   `fortify()` returns `.sample` and `.variable`
@@ -44,8 +43,12 @@ autoplot.SummarizedExperiment <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   points = TRUE,
+  point_position = "beside",
   ncol = NULL,
   label_width = 24,
   scales = "free_y",
@@ -69,10 +72,14 @@ autoplot.SummarizedExperiment <- function(
       col_cluster_tree = col_cluster_tree,
       show_rownames = show_rownames,
       show_colnames = show_colnames,
+      annotation_col = annotation_col,
+      annotation_palette = annotation_palette,
+      raster = raster,
       na_col = na_col
     ),
     boxplot = list(
       points = points,
+      point_position = point_position,
       ncol = ncol,
       label_width = label_width,
       scales = scales

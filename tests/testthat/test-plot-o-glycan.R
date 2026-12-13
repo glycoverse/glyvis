@@ -90,3 +90,14 @@ test_that("four and eight core pies render zero and highly uneven categories", {
     }
   }
 })
+
+test_that("eight cores share one aligned key with zero categories", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  x <- o_plot_fixture()[c(1, 2, 5, 8), ]
+  vdiffr::expect_doppelganger(
+    "O glycan core key",
+    plot_o_type_pie(x, core_set = "8cores", weight = "abundance")
+  )
+})

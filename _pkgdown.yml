@@ -15,5 +15,6 @@ reference:
 
 - title: "Customization"
   contents:
+  - theme_glyvis
   - glyvis_plot_options
   - glyvis_abundance_scale

@@ -40,6 +40,8 @@ plot_o_type_pie <- function(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   core_set = "4cores",
   title = NULL,
   width = NULL,
@@ -61,6 +63,8 @@ plot_o_type_pie <- function(
   .n_pie(
     df,
     ...,
+    layout = layout,
+    digits = digits,
     title = title,
     width = width,
     height = height,

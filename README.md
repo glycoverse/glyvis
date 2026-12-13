@@ -14,14 +14,11 @@ version](https://glycoverse.r-universe.dev/glyvis/badges/version)](https://glyco
 coverage](https://codecov.io/gh/glycoverse/glyvis/graph/badge.svg)](https://app.codecov.io/gh/glycoverse/glyvis)
 <!-- badges: end -->
 
-The goal of glyvis is to visualize everything in the `glycoverse`
-ecosystem. Visualization is an essential part of data analysis. Human
-beings are more sensitive to visual information than text and numbers.
-Plotting helps us to understand the data better. `glyvis` provides a
-unified interface for visualizing `glycoverse` data, including
-statistical results and experimental data. It implements the
-`autoplot()` method for various `glycoverse` data structures. Just
-`autoplot()` it!
+Use `glyvis` to plot glycomics and glycoproteomics experiments and
+fitted `glystats` results. Sample scores, abundance distributions,
+clustered matrices and glycan summaries share a theme and colour
+palette. Each plot is a [tidyplot](https://tidyplots.org/) that also
+accepts ggplot2 layers.
 
 ## Installation
 
@@ -33,12 +30,8 @@ this package and other core glycoverse packages.
 
 ### Install glyvis alone
 
-If you don’t want to install all glycoverse packages, you can only
-install glyvis.
-
-You can install the latest release of glyvis from
-[r-universe](https://glycoverse.r-universe.dev/glyvis)
-(**recommended**):
+We recommend installing the latest release from
+[R-universe](https://glycoverse.r-universe.dev/glyvis).
 
 ``` r
 # install.packages("pak")
@@ -46,10 +39,9 @@ pak::repo_add(glycoverse = "https://glycoverse.r-universe.dev")
 pak::pkg_install("glyvis")
 ```
 
-Or from [GitHub](https://github.com/glycoverse/glyvis):
-
-Install the latest releases of this package and its required Glycoverse
-dependencies together from GitHub:
+To install from [GitHub](https://github.com/glycoverse/glyvis), request
+the release tags of glyvis and its required Glycoverse dependencies
+together.
 
 ``` r
 pak::pkg_install(c(
@@ -59,38 +51,21 @@ pak::pkg_install(c(
 ))
 ```
 
-Or install the development version (NOT recommended):
+For development and testing, install the current GitHub version.
 
 ``` r
 pak::pkg_install("glycoverse/glyvis")
 ```
 
-**Note:** Tips and troubleshooting for the meta-package
-[glycoverse](https://github.com/glycoverse/glycoverse) are also
-applicable here: [Installation of
-glycoverse](https://github.com/glycoverse/glycoverse#installation).
+See the [Glycoverse installation
+guide](https://github.com/glycoverse/glycoverse#installation) for
+troubleshooting.
 
-## Documentation
+## Compare the same groups across plots
 
-- 🚀 Get started:
-  [Here](https://glycoverse.github.io/glyvis/articles/glyvis.html)
-- 📚 Reference:
-  [Here](https://glycoverse.github.io/glyvis/reference/index.html)
-
-## Role in `glycoverse`
-
-The main purpose of `glyvis` is to provide visualization for `glystats`
-results. It implements `autoplot()` methods for each result class in
-`glystats`, so that the users can visualize the results directly to get
-a quick overview. It also provides some other visualization functions
-for `glycoverse` data structures, such as `glyexp::GlycomicSE`,
-`glyexp::GlycoproteomicSE`, `glyrepr::glycan_structure()`, and others.
-All plotting entry points use [tidyplots](https://tidyplots.org/) and
-return composable `tidyplot` objects. Defaults use a white background,
-restrained colors, and readable typography; adjust the returned plot for
-your output size and audience.
-
-## Example
+The examples use a glycoproteomics experiment from `glyexp`. A named
+palette keeps the group colours consistent even when a subset omits a
+group. Use `autoplot()` on a fitted result to reuse the analysis.
 
 ``` r
 library(glyexp)
@@ -99,10 +74,50 @@ library(glystats)
 library(glyvis)
 
 set.seed(42)
-exp <- auto_clean(real_experiment)
+x <- auto_clean(real_experiment)
+groups <- c("H", "M", "Y", "C")
+colours <- setNames(glyvis_palette(4), groups)
 
-pca_res <- gly_pca(exp)
-autoplot(pca_res)
+fit <- gly_pca(x)
+autoplot(fit, label = TRUE, palette = colours)
 ```
 
-<img src="man/figures/README-pca.svg" alt="" width="450px" />
+<img src="man/figures/README-pca.svg" alt="PCA scores for twelve samples labelled by sample ID." width="360px" />
+
+For four glycopeptides, show the individual measurements beside each
+box. Use a common y scale to compare abundance across panels.
+
+``` r
+plot_boxplot(x[1:4, ], palette = colours, scales = "fixed")
+```
+
+<img src="man/figures/README-boxplot.svg" alt="Four glycopeptides with sample points beside each group median and quartiles." width="550px" />
+
+The sample strip follows the column tree. Row standardisation uses a
+separate colour scale centred at zero.
+
+``` r
+plot_heatmap(
+  x[1:8, ],
+  show_rownames = TRUE,
+  annotation_col = "group",
+  annotation_palette = colours
+)
+```
+
+<img src="man/figures/README-heatmap.svg" alt="Clustered heatmap of eight glycopeptides with a sample group strip." width="640px" />
+
+## Prepare a figure
+
+Use `theme_glyvis()` and `glyvis_palette()` to match other ggplot2
+panels. Set `width` and `height` in millimetres when creating a plot.
+Export the complete figure, including axes and legends, with
+`tidyplots::save_plot()` or specify page dimensions in
+`ggplot2::ggsave()`.
+
+-   [Get started with
+    glyvis](https://glycoverse.github.io/glyvis/articles/glyvis.html)
+-   [Plot settings and
+    export](https://glycoverse.github.io/glyvis/reference/glyvis_plot_options.html)
+-   [Function
+    reference](https://glycoverse.github.io/glyvis/reference/index.html)

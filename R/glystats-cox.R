@@ -26,19 +26,11 @@ autoplot.glystats_cox_res <- function(
   palette = NULL
 ) {
   rlang::check_dots_empty()
-  checkmate::assert_number(p_cutoff, lower = 0)
-  checkmate::assert_choice(p_col, c("p_val", "p_adj"))
-
-  df <- object$tidy_result %>%
-    dplyr::mutate(
-      neglog10p = -log10(pmax(.data[[p_col]], .Machine$double.xmin)),
-      candidate = .data[[p_col]] < p_cutoff
-    )
-
-  .glyvis_dotchart(
-    df,
-    x = .result_id_column(object, "variable"),
-    y = "neglog10p",
+  .glyvis_p_chart(
+    object$tidy_result,
+    .result_id_column(object, "variable"),
+    p_cutoff,
+    p_col,
     ...,
     title = title,
     width = width,
@@ -47,18 +39,5 @@ autoplot.glystats_cox_res <- function(
     family = family,
     palette = palette,
     top_n = top_n
-  ) +
-    geom_hline(
-      yintercept = -log10(p_cutoff),
-      linetype = "dashed",
-      alpha = 0.7
-    ) +
-    labs(
-      x = "Variable",
-      y = if (p_col == "p_adj") {
-        expression(-log[10] ~ italic(P) ~ adjusted)
-      } else {
-        expression(-log[10] ~ italic(P))
-      }
-    )
+  )
 }

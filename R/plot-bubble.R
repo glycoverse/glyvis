@@ -23,8 +23,11 @@
 #' @param palette Color vector. Unsigned plots use the first color, or the
 #'   default glyvis blue. Signed plots accept colors for `"Negative"`,
 #'   `"Zero"` and `"Positive"`; an unnamed palette follows this order.
-#'   Defaults are orange, glyvis blue, and dark blue, respectively. Missing
-#'   effects use the default glyvis blue. All points use alpha 0.3.
+#'   Defaults are blue, grey and vermilion. An open, dark grey ring
+#'   indicates a missing magnitude.
+#' @param alpha Point opacity, from 0 to 1.
+#' @param max_size Maximum size of the area-scaled points in millimetres.
+#'   The relative areas and the underlying effect sizes are unchanged.
 #' @inheritParams glyvis_plot_options
 #'
 #' @section Effects and test rows:
@@ -86,6 +89,8 @@ plot_bubble <- function(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -95,6 +100,11 @@ plot_bubble <- function(
 ) {
   rlang::check_dots_empty()
   checkmate::assert_choice(p_col, c("p_adj", "p_val"))
+  checkmate::assert_number(alpha, lower = 0, upper = 1)
+  checkmate::assert_number(max_size, lower = 0, finite = TRUE)
+  if (max_size == 0) {
+    cli::cli_abort("{.arg max_size} must be positive.")
+  }
   checkmate::assert_character(
     variables,
     min.len = 1,
@@ -173,11 +183,9 @@ plot_bubble <- function(
       levels = c("Negative", "Zero", "Positive")
     )
     if (!is.null(group) && is.null(palette)) {
-      palette <- c(
-        Negative = "#B14A18",
-        Zero = default_blue,
-        Positive = "#216698"
-      )
+      palette <- .glyvis_signed(levels(plot_data$direction))
+    } else if (length(palette) == 3 && is.null(names(palette))) {
+      names(palette) <- levels(plot_data$direction)
     }
   }
   if (is.null(group)) {
@@ -198,7 +206,18 @@ plot_bubble <- function(
       ifelse(plot_data$status == "failed", " (test failed)", " (P unavailable)")
     )
   )
+  labels <- .glyvis_wrap(labels, 38L)
+  if (is.null(height)) {
+    lines <- 1L + max(stringr::str_count(labels, "\n"))
+    step <- max(max_size + 1, lines * fontsize / .pt * 1.2)
+    height <- max(24, step * (length(labels) + 0.4))
+  }
   names(labels) <- seq_along(labels)
+  # Reserve a physical radius at both ends for custom sizes and narrow panels.
+  panel_width <- if (is.null(width) || is.na(width)) 50 else width
+  diameter <- if (spec$fixed || !any(size_known)) 2 else max_size
+  edge <- min(0.4, (diameter / 2 + 0.3) / panel_width)
+  padding <- pmax(c(0.065, 0.085), edge / (1 - 2 * edge))
   p <- .glyvis_plot(
     plot_data,
     "score",
@@ -213,6 +232,7 @@ plot_bubble <- function(
   ) |>
     tidyplots::adjust_y_axis(labels = labels, drop = FALSE) |>
     tidyplots::adjust_x_axis(
+      padding = padding,
       breaks = if (any(p_available)) ggplot2::waiver() else NULL
     )
 
@@ -221,21 +241,24 @@ plot_bubble <- function(
       geom_point(
         data = p$data[p_available, , drop = FALSE],
         size = 2,
-        alpha = 0.3
+        alpha = alpha
       )
   } else {
     p <- p +
       geom_point(
         data = p$data[size_known, , drop = FALSE],
         aes(size = .data$magnitude),
-        alpha = 0.3
+        shape = 16,
+        stroke = 0,
+        alpha = alpha
       )
     if (any(size_zero)) {
       p <- p +
         geom_point(
           data = p$data[size_zero, , drop = FALSE],
-          size = 1.5,
-          alpha = 0.3
+          shape = 16,
+          size = 1.3,
+          alpha = alpha
         )
     }
     if (any(size_unknown)) {
@@ -244,32 +267,56 @@ plot_bubble <- function(
           data = p$data[size_unknown, , drop = FALSE],
           aes(x = .data$score, y = .data$row),
           inherit.aes = FALSE,
-          colour = default_blue,
-          alpha = 0.3,
+          colour = .glyvis_muted,
+          stroke = 0.45,
+          alpha = alpha,
           size = 2,
           shape = 1
         )
     }
+    if (any(size_known)) {
+      p <- p +
+        scale_size_area(
+          max_size = max_size,
+          limits = c(0, NA),
+          breaks = function(limits) {
+            keys <- pretty(limits, n = 3)
+            keys[keys > 0 & keys <= limits[2]]
+          },
+          name = spec$size_label,
+          guide = guide_legend(
+            nrow = 1,
+            order = 1,
+            override.aes = list(colour = .glyvis_muted, alpha = 1)
+          )
+        )
+    }
+  }
+
+  if (!is.null(group)) {
     p <- p +
-      scale_size_area(
-        max_size = 6,
-        name = spec$size_label,
-        guide = guide_legend(
-          nrow = 2,
-          theme = theme(legend.title.position = "top")
+      guides(
+        fill = "none",
+        colour = guide_legend(
+          nrow = 1,
+          order = 2,
+          override.aes = list(alpha = 1, size = 2.5)
         )
       )
   }
-
   p +
     geom_blank(aes(x = 0, y = .data$row), inherit.aes = FALSE) +
-    theme(legend.box = "vertical") +
+    theme(
+      axis.line.y = element_blank(),
+      axis.ticks.y = element_blank(),
+      panel.grid.major.y = .glyvis_grid(),
+      legend.location = "plot",
+      legend.title.position = "top",
+      legend.box = if (max(nchar(labels)) >= 18) "horizontal" else "vertical",
+      legend.spacing.x = unit(5, "mm")
+    ) +
     labs(
-      x = if (p_col == "p_adj") {
-        expression(-log[10] ~ italic(P)[adjusted])
-      } else {
-        expression(-log[10] ~ italic(P)[raw])
-      },
+      x = .glyvis_p_label(p_col),
       y = spec$axis_label,
       colour = if (!is.null(group)) "Effect sign" else NULL,
       caption = if (length(captions)) paste(captions, collapse = "\n") else NULL
@@ -284,6 +331,8 @@ autoplot.glystats_set_test_res <- function(
   ...,
   variables = NULL,
   p_col = "p_adj",
+  alpha = 0.85,
+  max_size = 5,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -296,6 +345,8 @@ autoplot.glystats_set_test_res <- function(
     object,
     variables = variables,
     p_col = p_col,
+    alpha = alpha,
+    max_size = max_size,
     title = title,
     width = width,
     height = height,

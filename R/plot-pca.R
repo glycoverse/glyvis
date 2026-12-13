@@ -19,7 +19,11 @@
 #'   In this case, you can specify the column name in the sample information tibble
 #'   to be used for coloring.
 #' @param axes Integer vector selecting two distinct principal components.
-#' @param label Whether to label samples and loading arrows. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. Crowded labels can be omitted by ggrepel.
+#'   For 2 to 12 labels, long IDs may be numbered in the panel with a
+#'   key in the caption. The original IDs are preserved in the data.
 #' @param add_ellipse Whether to add group ellipses to individual and biplot scores.
 #' @param point_size,alpha Point size and opacity for individual and biplot scores.
 #' @param top_n Number of loading arrows to retain in variables and biplot views.
@@ -220,7 +224,7 @@ plot_pca.SummarizedExperiment <- function(
       "y",
       if (is.null(groups)) NULL else "group",
       label_col = "sample",
-      label = label,
+      label = if (type == "biplot") FALSE else label,
       add_ellipse = add_ellipse,
       point_size = point_size,
       alpha = alpha,
@@ -237,28 +241,25 @@ plot_pca.SummarizedExperiment <- function(
       }
       variables$x <- variables$x * multiplier
       variables$y <- variables$y * multiplier
-      p <- tidyplots::add(
-        p,
-        geom_segment(
-          data = variables,
-          aes(x = 0, y = 0, xend = .data$x, yend = .data$y),
+      p <- p +
+        .glyvis_arrows(
+          variables,
+          "x",
+          "y",
           inherit.aes = FALSE,
-          arrow = grid::arrow(length = grid::unit(1.5, "mm")),
-          linewidth = 0.35,
-          color = "grey45"
+          colour = .glyvis_muted
         )
+      # Repel sample and variable labels together so they avoid each other.
+      p <- p + labs(caption = sprintf("Loadings scaled by %.3g.", multiplier))
+      p <- .glyvis_labels(
+        p,
+        rbind(
+          .glyvis_label_data(samples, "x", "y", "sample"),
+          .glyvis_label_data(variables, "x", "y", "variable")
+        ),
+        label,
+        arrows = TRUE
       )
-      if (label) {
-        p <- tidyplots::add_data_labels_repel(
-          p,
-          label = !!rlang::sym("variable"),
-          data = variables,
-          color = "grey35",
-          fontsize = 8,
-          max.overlaps = 20
-        )
-      }
-      p <- p + labs(caption = "Loading arrows use a common display multiplier.")
     }
   }
   p +
@@ -266,5 +267,5 @@ plot_pca.SummarizedExperiment <- function(
       x = sprintf("PC%d (%.1f%%)", axes[1], variance[axes[1]]),
       y = sprintf("PC%d (%.1f%%)", axes[2], variance[axes[2]])
     ) +
-    coord_equal()
+    .glyvis_equal(p)
 }

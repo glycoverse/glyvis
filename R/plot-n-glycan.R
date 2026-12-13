@@ -14,13 +14,14 @@
 #'   their summed abundance. Missing abundances are omitted; negative or
 #'   infinite values and recorded non-raw scales are rejected.
 #' @inheritParams glyvis_plot_options
-#' @param width,height Plot-area dimensions in millimetres. With `NULL`, both
-#'   dimensions default to 50 mm, except that the branch bar plot widens to
-#'   fit its x-axis labels. Use `NA` to fill the available device dimension.
-#' @details
-#'   Pie annotations scale with the
-#'   panel size; core labels are split across lines to avoid crowding.
-#'
+#' @param label Show the count or scaled pooled abundance above each branch
+#'   bar. Labels and axis ticks share the same units.
+#' @param layout Pie labels can surround the sectors (`"radial"`) or form
+#'   an aligned key (`"key"`). `"auto"` uses the key for more than four
+#'   categories, a single category, or any share below 4%. Automatic dimensions
+#'   account for the size of both text and cartoons.
+#' @param digits Number of decimal places in pie percentages (0 to 6).
+#'   Small positive shares are distinguished from zero.
 #' @details
 #' `plot_n_core_pie()` separates core fucosylation and bisecting GlcNAc into
 #'   four combinations. Antennal fucose does not count as core fucose.
@@ -70,6 +71,8 @@ plot_n_core_pie <- function(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -94,6 +97,8 @@ plot_n_core_pie <- function(
   .n_pie(
     df,
     ...,
+    layout = layout,
+    digits = digits,
     title = title,
     width = width,
     height = height,
@@ -109,6 +114,8 @@ plot_n_type_pie <- function(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -133,6 +140,8 @@ plot_n_type_pie <- function(
   .n_pie(
     df,
     ...,
+    layout = layout,
+    digits = digits,
     title = title,
     width = width,
     height = height,
@@ -148,6 +157,8 @@ plot_n_branch_pie <- function(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -182,6 +193,8 @@ plot_n_branch_pie <- function(
   .n_pie(
     df,
     ...,
+    layout = layout,
+    digits = digits,
     title = title,
     width = width,
     height = height,
@@ -197,6 +210,7 @@ plot_n_branch_bar <- function(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -218,25 +232,22 @@ plot_n_branch_bar <- function(
     paste0("B", seq_along(structures)),
     structures
   )
-  if (is.null(width)) {
-    checkmate::assert_number(fontsize, lower = 1)
-    label_font <- grid::gpar(fontsize = fontsize, fontfamily = family)
-    label_widths <- vapply(
-      as.character(df$category),
-      function(label) {
-        grob <- grid::textGrob(label, gp = label_font)
-        grid::convertWidth(grid::grobWidth(grob), "mm", valueOnly = TRUE)
-      },
-      numeric(1)
-    )
-    # Leave 0.8 mm between the widest labels at adjacent tick positions.
-    label_spacing_mm <- max(label_widths) + 0.8
-    width <- max(50, (nrow(df) + 0.2) * label_spacing_mm)
+  df <- df[order(df$value, decreasing = TRUE), , drop = FALSE]
+  df$category <- factor(df$category, levels = as.character(df$category))
+  ylab <- if (weight == "abundance") {
+    "Pooled abundance"
+  } else if (glyexp::is_glycoproteomic_se(x)) {
+    "Site-specific glycoforms"
+  } else {
+    "Number of glycans"
   }
-  .n_branch_plot(
+  .glyvis_count_bars(
     df,
     weight,
+    "Branch motif",
+    ylab,
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,
@@ -403,368 +414,4 @@ plot_n_branch_bar <- function(
     proportion = values / input$total,
     glycan_structure = structures
   )
-}
-
-.n_pie <- function(
-  df,
-  width = 50,
-  height = 50,
-  fontsize = 9,
-  family = "sans",
-  ...
-) {
-  ends <- cumsum(df$proportion)
-  starts <- c(0, utils::head(ends, -1))
-  angles <- 2 * pi * (starts + ends) / 2
-  df$x <- 0
-  df$y <- 0
-  polygons <- lapply(which(df$value > 0), function(i) {
-    theta <- seq(
-      2 * pi * starts[i],
-      2 * pi * ends[i],
-      length.out = max(3, ceiling(360 * df$proportion[i]))
-    )
-    data.frame(
-      category = df$category[i],
-      x = if (df$proportion[i] == 1) sin(theta) else c(0, sin(theta), 0),
-      y = if (df$proportion[i] == 1) cos(theta) else c(0, cos(theta), 0)
-    )
-  })
-  panel_width <- if (is.null(width) || is.na(width)) 50 else width
-  panel_height <- if (is.null(height) || is.na(height)) 50 else height
-  unit_mm <- min(panel_width, panel_height) / 6.8
-  label_fontsize <- fontsize * min(1, min(panel_width, panel_height) / 70)
-  cartoon_size <- min(0.18, 0.08 * min(panel_width, panel_height) / 50)
-  labels <- .n_pie_labels(
-    df,
-    angles,
-    label_fontsize,
-    family,
-    cartoon_size,
-    unit_mm
-  )
-  connectors <- labels[labels$value > 0, , drop = FALSE]
-  p <- .glyvis_plot(
-    df,
-    "x",
-    "y",
-    "category",
-    width = width,
-    height = height,
-    fontsize = fontsize,
-    family = family,
-    ...
-  )
-  # Keep the category-to-colour mapping even when some wedges have zero area.
-  for (aesthetic in c("fill", "colour")) {
-    colour_scale <- p$scales$get_scales(aesthetic)
-    colour_scale$drop <- FALSE
-  }
-  # Keep the physical coordinate scale equal in both directions.
-  extent <- c(panel_width, panel_height) / (2 * unit_mm)
-  if (nrow(df) > 4L) {
-    extent <- pmax(
-      extent,
-      c(
-        max(abs(labels$label_x) + labels$box_width / 2),
-        max(abs(labels$label_y) + labels$box_height / 2)
-      ) +
-        0.1
-    )
-  }
-  p +
-    geom_polygon(
-      data = do.call(rbind, polygons),
-      aes(
-        x = .data$x,
-        y = .data$y,
-        fill = .data$category,
-        group = .data$category
-      ),
-      inherit.aes = FALSE,
-      colour = "white",
-      linewidth = 0.4
-    ) +
-    geom_segment(
-      data = connectors,
-      aes(
-        x = .data$anchor_x,
-        y = .data$anchor_y,
-        xend = .data$line_x,
-        yend = .data$line_y,
-        colour = .data$category
-      ),
-      inherit.aes = FALSE,
-      linewidth = 0.35
-    ) +
-    (if ("glycan_structure" %in% names(df)) {
-      glydraw::geom_glycan(
-        data = labels,
-        aes(
-          x = .data$label_x,
-          y = .data$cartoon_y,
-          structure = .data$glycan_structure
-        ),
-        inherit.aes = FALSE,
-        size = cartoon_size,
-        show_linkage = FALSE
-      )
-    }) +
-    geom_text(
-      data = labels,
-      aes(x = .data$label_x, y = .data$text_y, label = .data$text),
-      inherit.aes = FALSE,
-      size = label_fontsize / .pt,
-      family = family,
-      lineheight = 1.1
-    ) +
-    coord_fixed(
-      xlim = c(-1, 1) * extent[1],
-      ylim = c(-1, 1) * extent[2],
-      expand = FALSE,
-      clip = "off"
-    ) +
-    labs(x = NULL, y = NULL) +
-    theme(
-      axis.text = element_blank(),
-      axis.ticks = element_blank(),
-      axis.line = element_blank(),
-      panel.grid = element_blank(),
-      legend.position = "none"
-    )
-}
-
-.n_pie_labels <- function(df, angles, fontsize, family, cartoon_size, unit_mm) {
-  df$text <- paste0(
-    gsub(" / ", "\n", as.character(df$category), fixed = TRUE),
-    "\n",
-    formatC(100 * df$proportion, format = "f", digits = 1),
-    "%"
-  )
-  dimensions <- vapply(
-    seq_len(nrow(df)),
-    function(i) {
-      text <- grid::textGrob(
-        df$text[i],
-        gp = grid::gpar(
-          fontsize = fontsize,
-          fontfamily = family,
-          lineheight = 1.1
-        )
-      )
-      size <- c(width = 0, height = 0)
-      if ("glycan_structure" %in% names(df)) {
-        cartoon <- glydraw::draw_cartoon(
-          df$glycan_structure[i],
-          show_linkage = FALSE
-        )
-        size <- attr(cartoon, "glydraw_panel_size_px") /
-          300 *
-          25.4 *
-          cartoon_size
-      }
-      c(
-        width = max(
-          size[["width"]],
-          grid::convertWidth(grid::grobWidth(text), "mm", TRUE)
-        ),
-        cartoon_height = size[["height"]],
-        text_height = grid::convertHeight(grid::grobHeight(text), "mm", TRUE)
-      )
-    },
-    numeric(3)
-  )
-  half_width <- (dimensions["width", ] + 1.5) / (2 * unit_mm)
-  half_height <- (dimensions["cartoon_height", ] +
-    dimensions["text_height", ] +
-    2.5) /
-    (2 * unit_mm)
-  positions <- .n_pie_label_layout(
-    angles,
-    which(df$value > 0),
-    half_width,
-    half_height
-  )
-  df$box_width <- 2 * half_width
-  df$box_height <- 2 * half_height
-  df$label_x <- positions[, "x"]
-  df$label_y <- positions[, "y"]
-  df$anchor_x <- sin(angles)
-  df$anchor_y <- cos(angles)
-  dx <- df$label_x - df$anchor_x
-  dy <- df$label_y - df$anchor_y
-  edge <- pmin(half_width / abs(dx), half_height / abs(dy))
-  df$line_x <- df$label_x - edge * dx
-  df$line_y <- df$label_y - edge * dy
-  df$cartoon_y <- df$label_y + (dimensions["text_height", ] + 1) / (2 * unit_mm)
-  df$text_y <- if ("glycan_structure" %in% names(df)) {
-    df$label_y - (dimensions["cartoon_height", ] + 1) / (2 * unit_mm)
-  } else {
-    df$label_y
-  }
-  df
-}
-
-.n_pie_label_layout <- function(angles, present, half_width, half_height) {
-  label_angles <- angles
-  # Zero-valued categories have no sector: place them in unused angular gaps.
-  for (i in setdiff(seq_along(angles), present)) {
-    occupied <- sort(label_angles[present] %% (2 * pi))
-    gaps <- diff(c(occupied, occupied[1] + 2 * pi))
-    gap <- which.max(gaps)
-    label_angles[i] <- (occupied[gap] + gaps[gap] / 2) %% (2 * pi)
-    present <- c(present, i)
-  }
-  centres <- function(theta) {
-    # Clear the circle's tangent with the complete cartoon-and-text box.
-    radius <- 1.08 +
-      half_width * abs(sin(theta)) +
-      half_height * abs(cos(theta))
-    cbind(x = radius * sin(theta), y = radius * cos(theta))
-  }
-  if (length(angles) == 1L) {
-    return(centres(label_angles))
-  }
-  pairs <- utils::combn(seq_along(angles), 2)
-  for (iteration in seq_len(720)) {
-    moved <- FALSE
-    for (pair in seq_len(ncol(pairs))) {
-      i <- pairs[1, pair]
-      j <- pairs[2, pair]
-      positions <- centres(label_angles)
-      overlap <- abs(positions[i, ] - positions[j, ]) <
-        c(sum(half_width[c(i, j)]) + 0.06, sum(half_height[c(i, j)]) + 0.06)
-      if (all(overlap)) {
-        direction <- sign(
-          (label_angles[j] - label_angles[i] + pi) %%
-            (2 * pi) -
-            pi
-        )
-        if (direction == 0) {
-          direction <- 1
-        }
-        label_angles[c(i, j)] <- label_angles[c(i, j)] +
-          c(-1, 1) * direction * 0.015
-        moved <- TRUE
-      }
-    }
-    if (!moved) break
-  }
-  positions <- centres(label_angles)
-  collides <- function(positions) {
-    any(vapply(
-      seq_len(ncol(pairs)),
-      function(k) {
-        i <- pairs[1, k]
-        j <- pairs[2, k]
-        all(
-          abs(positions[i, ] - positions[j, ]) <
-            c(sum(half_width[c(i, j)]), sum(half_height[c(i, j)]))
-        )
-      },
-      logical(1)
-    ))
-  }
-  # A bounded relaxation must never return a still-overlapping arrangement.
-  # Four exterior corners provide a collision-free fallback for three/four labels.
-  if (length(angles) > 4L && collides(positions)) {
-    label_angles <- 2 * pi * (seq_along(angles) - 1) / length(angles)
-    positions <- centres(label_angles)
-    while (collides(positions)) {
-      positions <- positions * 1.05
-    }
-  }
-  if (collides(positions)) {
-    corners <- cbind(
-      x = c(-1, 1, -1, 1) * (max(half_width) + 0.8),
-      y = c(-1, -1, 1, 1) * (max(half_height) + 0.8)
-    )
-    assignments <- as.matrix(expand.grid(rep(list(1:4), length(angles))))
-    assignments <- assignments[
-      apply(assignments, 1, function(x) !anyDuplicated(x)),
-      ,
-      drop = FALSE
-    ]
-    costs <- apply(assignments, 1, function(x) {
-      sum((corners[x, ] - positions)^2)
-    })
-    positions <- corners[assignments[which.min(costs), ], , drop = FALSE]
-  }
-  positions
-}
-
-.n_branch_plot <- function(
-  df,
-  weight,
-  width = 50,
-  height = 50,
-  palette = NULL,
-  ...
-) {
-  df <- df[order(df$value, decreasing = TRUE), , drop = FALSE]
-  df$category <- factor(df$category, levels = as.character(df$category))
-  peak <- max(df$value)
-  if (peak == 0) {
-    peak <- 1
-  }
-  df$cartoon_y <- df$value + peak * 0.025
-  # Use glydraw's native panel dimensions, excluding standalone export borders.
-  dimensions <- vapply(
-    df$glycan_structure,
-    function(structure) {
-      cartoon <- glydraw::draw_cartoon(
-        structure,
-        orient = "up",
-        show_linkage = FALSE
-      )
-      attr(cartoon, "glydraw_panel_size_px")[c("width", "height")] / 300 * 25.4
-    },
-    numeric(2)
-  )
-  panel_width <- if (is.null(width) || is.na(width)) 50 else width
-  panel_height <- if (is.null(height) || is.na(height)) 50 else height
-  slot_width <- panel_width / (nrow(df) + 0.2)
-  cartoon_size <- min(
-    0.22,
-    0.9 * slot_width / max(dimensions["width", ]),
-    0.5 * panel_height / max(dimensions["height", ])
-  )
-  cartoon_height <- dimensions["height", ] * cartoon_size
-  top_gap <- min(2, panel_height * 0.05)
-  upper <- max(df$cartoon_y / (1 - (cartoon_height + top_gap) / panel_height))
-  p <- .glyvis_plot(
-    df,
-    "category",
-    "value",
-    width = width,
-    height = height,
-    palette = palette,
-    ...
-  )
-  y_scale <- p$scales$get_scales("y")
-  y_scale$limits <- c(0, upper)
-  y_scale$expand <- expansion(mult = 0)
-  p +
-    geom_col(
-      fill = if (is.null(palette)) glyvis_colors[1] else palette[[1]],
-      width = 0.65,
-      show.legend = FALSE
-    ) +
-    glydraw::geom_glycan(
-      aes(y = .data$cartoon_y, structure = .data$glycan_structure),
-      orient = "up",
-      vjust = 0,
-      size = cartoon_size,
-      show_linkage = FALSE,
-      show.legend = FALSE
-    ) +
-    labs(
-      x = "Branch motif",
-      y = if (weight == "equal") {
-        "Glycan / site-specific glycoform count"
-      } else {
-        "Pooled abundance"
-      }
-    ) +
-    theme(legend.position = "none")
 }

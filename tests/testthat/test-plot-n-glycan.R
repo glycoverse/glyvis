@@ -220,7 +220,7 @@ test_that("plots build with cartoons, zero categories, and common styling", {
   single <- plot_n_core_pie(n_plot_fixture(n_plot_structures()["bare"]))
   expect_equal(
     unique(ggplot2::ggplot_build(single)$data[[1]]$fill),
-    as.character(tidyplots::colors_discrete_friendly)[6]
+    glyvis_palette(4)[4]
   )
 })
 
@@ -290,4 +290,15 @@ test_that("crowded branch pie labels support more than four categories", {
       abs(positions[pairs[1, i], ] - positions[pairs[2, i], ]) >= 2
     ))
   }
+})
+
+test_that("branch bars keep structures, values and categories aligned", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  x <- n_plot_fixture(n_plot_structures()[c("hybrid", "mixed", "complex")])
+  vdiffr::expect_doppelganger(
+    "Branch cartoons and counts",
+    plot_n_branch_bar(x)
+  )
 })

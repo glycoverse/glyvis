@@ -1,9 +1,3 @@
-# Shared tidyplots canvas. Named palettes can be reused across plots and subsets.
-glyvis_colors <- as.character(tidyplots::colors_discrete_friendly)
-glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
-  c(2L, 6L, 10L)
-]
-
 .glyvis_plot <- function(
   df,
   x,
@@ -15,10 +9,12 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
   fontsize = 9,
   family = "sans",
   palette = NULL,
+  title_width = NULL,
   ...
 ) {
   rlang::check_dots_empty()
-  checkmate::assert_number(fontsize, lower = 1)
+  style <- theme_glyvis(fontsize, family)
+  colours <- .glyvis_colours(if (!is.null(group)) df[[group]], palette)
   if (is.null(group)) {
     p <- tidyplots::tidyplot(
       df,
@@ -37,79 +33,80 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
       height = height
     )
   }
-  p <- tidyplots::adjust_font(p, fontsize = fontsize, family = family)
+  # A complete theme resets tidyplots' panel dimensions. Restore them after
+  # applying the theme so adjust_size() and save_plot() still work as usual.
+  p <- tidyplots::adjust_size(p + style)
   p <- tidyplots::adjust_colors(
     p,
-    palette,
-    downsample = if (is.null(palette)) "evenly" else "first",
+    colours,
+    downsample = "first",
     labels = identity
   )
-  p +
-    labs(title = title, color = NULL, fill = NULL) +
-    theme(
-      legend.position = "bottom",
-      plot.title = element_text(face = "bold"),
-      strip.text = element_text(face = "bold"),
-      plot.margin = margin(8, 10, 8, 8)
-    )
-}
-
-.glyvis_labels <- function(p, column, label) {
-  checkmate::assert_flag(label)
-  if (!label || is.null(column)) {
-    return(p)
-  }
-  tidyplots::add_data_labels_repel(
-    p,
-    label = !!rlang::sym(column),
-    fontsize = 8,
-    max.overlaps = 20
-  )
-}
-
-.glyvis_boxplot <- function(df, x, value, group = NULL, points = TRUE, ...) {
-  checkmate::assert_flag(points)
-  p <- .glyvis_plot(df, x, value, group, ...) |>
-    tidyplots::add_boxplot(
-      show_outliers = !points,
-      linewidth = 0.4,
-      alpha = 0.2
-    )
-  if (points) {
-    p <- tidyplots::add_data_points_jitter(
-      p,
-      size = 1,
-      alpha = 0.6,
-      jitter_width = 0.12
+  if (is.character(title) && length(title) == 1L && !is.na(title)) {
+    if (is.null(title_width)) {
+      title_width <- p$tidyplot$width
+    }
+    if (is.na(title_width)) {
+      title_width <- 65
+    }
+    title <- .glyvis_fit_text(
+      title,
+      title_width,
+      style$plot.title$size,
+      family,
+      "bold"
     )
   }
-  p + theme(legend.position = "none")
+  p <- p + labs(title = title, colour = NULL, fill = NULL)
+  .glyvis_legend(p, if (!is.null(group)) df[[group]])
 }
 
-.glyvis_scatter <- function(
+.glyvis_boxplot <- function(
   df,
   x,
-  y,
-  group = NULL,
-  label_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
+  value,
+  group,
+  points = TRUE,
+  point_position = "beside",
   ...
 ) {
-  if (!is.null(group) && !group %in% names(df)) {
-    group <- NULL
+  checkmate::assert_flag(points)
+  checkmate::assert_choice(point_position, c("beside", "overlay"))
+  beside <- points && point_position == "beside"
+  p <- .glyvis_plot(df, x, value, group, ...) +
+    geom_boxplot(
+      width = if (beside) 0.36 else 0.58,
+      position = position_nudge(x = if (beside) -0.18 else 0),
+      staplewidth = 0.45,
+      linewidth = 0.34,
+      median.linewidth = 0.58,
+      alpha = 0.14,
+      outlier.shape = if (points) NA else 19,
+      outlier.size = 1.15,
+      outlier.alpha = 0.85,
+      na.rm = TRUE
+    )
+  if (points) {
+    p <- p +
+      geom_point(
+        mapping = if (beside) {
+          aes(x = stage(.data[[x]], after_scale = .data$x + 0.24))
+        },
+        position = position_jitter(
+          width = if (beside) 0.13 else 0.16,
+          height = 0,
+          seed = 42
+        ),
+        shape = 21,
+        colour = "white",
+        stroke = 0.22,
+        size = 1.35,
+        alpha = 0.73,
+        show.legend = FALSE,
+        na.rm = TRUE
+      )
   }
-  if (is.null(group) && add_ellipse) {
-    cli::cli_abort("Can't add ellipse to scatter plot without group.")
-  }
-  p <- .glyvis_plot(df, x, y, group, ...) |>
-    tidyplots::add_data_points(size = point_size, alpha = alpha)
-  if (add_ellipse) {
-    p <- tidyplots::add_ellipse(p, linewidth = 0.4, show.legend = FALSE)
-  }
-  .glyvis_labels(p, label_col, label)
+  p + theme(legend.position = "none", panel.grid.major.y = .glyvis_grid())
 }
 
 .glyvis_top <- function(df, score, top_n) {
@@ -122,52 +119,6 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
     ,
     drop = FALSE
   ]
-}
-
-.glyvis_loadings <- function(
-  df,
-  x,
-  y,
-  label_col = NULL,
-  label = FALSE,
-  top_n = NULL,
-  ...
-) {
-  df <- .glyvis_top(df, df[[x]]^2 + df[[y]]^2, top_n)
-  p <- .glyvis_plot(df, x, y, ...) |>
-    tidyplots::add(geom_segment(
-      aes(x = 0, y = 0, xend = .data[[x]], yend = .data[[y]]),
-      arrow = grid::arrow(length = grid::unit(1.5, "mm")),
-      linewidth = 0.4
-    ))
-  .glyvis_labels(p, label_col, label)
-}
-
-.glyvis_dotchart <- function(df, x, y, top_n = NULL, palette = NULL, ...) {
-  df <- .glyvis_top(df, df[[y]], top_n)
-  df[[x]] <- factor(df[[x]], levels = unique(df[[x]][order(df[[y]])]))
-  group <- if ("candidate" %in% names(df)) "candidate" else NULL
-  if (!is.null(group)) {
-    df$candidate <- factor(
-      df$candidate,
-      levels = c(FALSE, TRUE),
-      labels = c("Below cutoff", "Selected")
-    )
-  }
-  .glyvis_plot(df, x, y, group, palette = palette, ...) |>
-    tidyplots::add_data_points(size = 2) |>
-    tidyplots::add(coord_flip())
-}
-
-.glyvis_barplot <- function(df, x, y, ordered = FALSE, top_n = NULL, ...) {
-  df <- .glyvis_top(df, df[[y]], top_n)
-  if (ordered) {
-    df[[x]] <- factor(
-      df[[x]],
-      levels = unique(df[[x]][order(df[[y]])])
-    )
-  }
-  .glyvis_plot(df, x, y, ...) |> tidyplots::add_sum_bar()
 }
 
 .glyvis_volcano <- function(
@@ -196,7 +147,8 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
       class = "glyvis_missing_log2fc"
     )
   }
-  df$neglog10p <- -log10(pmax(df[[p_col]], .Machine$double.xmin))
+  values <- .glyvis_p_scores(df, p_col, p_cutoff)
+  df <- values$data
   df$status <- ifelse(
     df[[p_col]] < p_cutoff & df[[log2fc_col]] > log2fc_cutoff,
     "Up",
@@ -206,79 +158,72 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
       "Unchanged"
     )
   )
+  df$status[is.na(df[[p_col]]) | is.na(df[[log2fc_col]])] <- NA_character_
   df$status <- factor(df$status, levels = c("Down", "Unchanged", "Up"))
   if (is.null(palette)) {
-    palette <- c(
-      Down = glyvis_colors[1],
-      Unchanged = "#B8BEC5",
-      Up = glyvis_colors[length(glyvis_colors)]
-    )
+    palette <- .glyvis_signed(levels(df$status))
   }
   p <- .glyvis_scatter(
     df,
     log2fc_col,
-    "neglog10p",
+    values$score,
     "status",
+    shapes = FALSE,
     label_col = id_col,
-    label = label,
+    label = FALSE,
     point_size = point_size,
     alpha = alpha,
     palette = palette,
     ...
   )
-  p <- tidyplots::add_reference_lines(
-    p,
-    x = c(-log2fc_cutoff, log2fc_cutoff),
-    color = "grey60"
-  )
-  if (p_cutoff > 0) {
-    p <- tidyplots::add_reference_lines(
-      p,
-      y = -log10(p_cutoff),
-      color = "grey60"
-    )
+  # A grey point can miss either threshold. Avoid claiming no change.
+  counts <- table(df$status)
+  display <- c(Down = "Down", Unchanged = "Other", Up = "Up")
+  for (name in c("colour", "fill")) {
+    scale <- p$scales$get_scales(name)
+    scale$na.translate <- FALSE
   }
-  p +
+  visible <- names(counts)[counts > 0]
+  labels <- stats::setNames(
+    sprintf("%s (%d)", display[visible], counts[visible]),
+    visible
+  )
+  p <- .glyvis_legend(p, df$status, key_width = 2.5, labels = labels)
+  x_axis <- p$scales$get_scales("x")
+  annotated <- !identical(label, FALSE)
+  if (annotated) {
+    x_axis$expand <- expansion(mult = 0.15)
+  }
+  x_axis$limits <- function(x) {
+    bound <- max(abs(x), na.rm = TRUE)
+    if (!is.finite(bound) || bound == 0) {
+      bound <- 1
+    }
+    c(-bound, bound)
+  }
+  y_axis <- p$scales$get_scales("y")
+  y_axis$limits <- function(y) range(0, y, finite = TRUE)
+  y_axis$expand <- expansion(mult = c(0.04, if (annotated) 0.16 else 0.08))
+  p <- p +
+    geom_vline(
+      xintercept = unique(c(-log2fc_cutoff, log2fc_cutoff)),
+      colour = "#788796",
+      linewidth = 0.28,
+      linetype = "42"
+    )
+  if (p_cutoff > 0) {
+    p <- p + .glyvis_hline(-log10(p_cutoff))
+  }
+  p <- p +
     labs(
       x = expression(log[2] ~ "fold change"),
-      y = if (p_col == "p_adj") {
-        expression(-log[10] ~ "adjusted P")
-      } else {
-        expression(-log[10] ~ P)
-      }
+      y = .glyvis_p_label(p_col),
+      caption = values$caption
     )
-}
-
-.glyvis_roc <- function(df, id_col = "variable", ...) {
-  df$false_positive_rate <- 1 - df$specificity
-  .glyvis_plot(df, "false_positive_rate", "sensitivity", id_col, ...) |>
-    tidyplots::add(geom_path(linewidth = 0.65)) |>
-    tidyplots::add(geom_abline(
-      linetype = "dashed",
-      color = "grey65",
-      linewidth = 0.35
-    )) |>
-    tidyplots::add(coord_equal(xlim = c(0, 1), ylim = c(0, 1))) |>
-    tidyplots::add(labs(x = "1 - Specificity", y = "Sensitivity"))
-}
-
-.glyvis_forest <- function(df, estimate, lower, upper, ...) {
-  .glyvis_plot(df, estimate, "variable", ...) |>
-    tidyplots::add_data_points(size = 2) |>
-    tidyplots::add(geom_errorbar(
-      aes(xmin = .data[[lower]], xmax = .data[[upper]]),
-      orientation = "y",
-      width = 0.2
-    ))
-}
-
-.glyvis_wrap <- function(x, width = 24) {
-  vapply(
-    x,
-    function(text) {
-      starts <- seq.int(1L, max(1L, nchar(text)), by = width)
-      paste(substring(text, starts, starts + width - 1L), collapse = "\n")
-    },
-    character(1)
+  .glyvis_labels(
+    p,
+    .glyvis_label_data(df, log2fc_col, values$score, id_col),
+    label,
+    cutoffs = c(log2fc_cutoff, -log10(p_cutoff))
   )
 }

@@ -11,6 +11,8 @@ plot_n_core_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -23,6 +25,8 @@ plot_n_type_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -35,6 +39,8 @@ plot_n_branch_pie(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -47,6 +53,7 @@ plot_n_branch_bar(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -70,22 +77,35 @@ abundances over all rows and samples. Duplicate measurements contribute
 their summed abundance. Missing abundances are omitted; negative or
 infinite values and recorded non-raw scales are rejected.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{layout}{Pie labels can surround the sectors (\code{"radial"}) or form
+an aligned key (\code{"key"}). \code{"auto"} uses the key for more than four
+categories, a single category, or any share below 4\%. Automatic dimensions
+account for the size of both text and cartoons.}
 
-\item{width, height}{Plot-area dimensions in millimetres. With \code{NULL}, both
-dimensions default to 50 mm, except that the branch bar plot widens to
-fit its x-axis labels. Use \code{NA} to fill the available device dimension.}
+\item{digits}{Number of decimal places in pie percentages (0 to 6).
+Small positive shares are distinguished from zero.}
+
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
+
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
+
+\item{label}{Show the count or scaled pooled abundance above each branch
+bar. Labels and axis ticks share the same units.}
 }
 \value{
 A \code{tidyplot}, also inheriting from \code{ggplot}. Its \code{data} contains
@@ -98,9 +118,6 @@ Summarize an N-glycan experiment across all samples, with glycan cartoons
 drawn by \code{\link[glydraw:geom_glycan]{glydraw::geom_glycan()}}.
 }
 \details{
-Pie annotations scale with the
-panel size; core labels are split across lines to avoid crowding.
-
 \code{plot_n_core_pie()} separates core fucosylation and bisecting GlcNAc into
 four combinations. Antennal fucose does not count as core fucose.
 \code{plot_n_type_pie()} uses \code{\link[glydet:n_glycan_type]{glydet::n_glycan_type()}} with

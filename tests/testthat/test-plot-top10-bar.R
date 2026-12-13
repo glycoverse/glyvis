@@ -87,7 +87,7 @@ test_that("cartoons render, bars descend, and colours follow the glyvis palette"
   built <- ggplot2::ggplot_build(p)$data[[1]]
   expect_equal(
     unique(built$fill),
-    as.character(tidyplots::colors_discrete_friendly)[c(1, 6)]
+    glyvis_palette(2)
   )
   expect_equal(built$y, c(-1, -2, -3, -1, -2))
   expect_equal(built$xmin, c(-3, -2, -1, 0, 0))
@@ -171,4 +171,36 @@ test_that("input preparation preserves original glycan identity after deduplicat
   expect_equal(length(unique(input$structures)), 2L)
   expect_equal(length(unique(input$glycans)), 1L)
   expect_equal(nrow(input$abundance), 2L)
+})
+
+test_that("mirrored labels share a symmetric scale and clear their cartoons", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  p <- plot_top10_bar(top10_fixture(), width = 110, height = 56)
+  x <- p$scales$get_scales("x")
+  expect_equal(x$limits, -rev(x$limits))
+  expect_equal(x$breaks, -rev(x$breaks))
+  built <- ggplot2::ggplot_build(p)$data
+  text <- built[[5]]
+  expect_equal(text$label, as.character(p$data$value))
+  expect_true(all(abs(text$x) > p$data$value))
+  expect_true(all(abs(text$x) < abs(p$data$cartoon_x)))
+  hidden <- plot_top10_bar(
+    top10_fixture(),
+    width = 110,
+    height = 56,
+    label = FALSE
+  )
+  expect_equal(hidden$data$signed_value, p$data$signed_value)
+  expect_length(hidden$layers, 4)
+  expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
+})
+
+test_that("unequal glycan rankings use a common labelled axis", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  vdiffr::expect_doppelganger(
+    "Mirrored glycan rankings",
+    plot_top10_bar(top10_fixture(), width = 110, height = 56)
+  )
 })

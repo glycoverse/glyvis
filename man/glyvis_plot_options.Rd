@@ -2,26 +2,28 @@
 % Please edit documentation in R/plot-options.R
 \name{glyvis_plot_options}
 \alias{glyvis_plot_options}
-\title{Customize glyvis plots with tidyplots}
+\title{Customize and export glyvis plots}
 \arguments{
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \description{
 All \verb{plot_*()} functions and statistical \code{autoplot()} methods return a
@@ -31,13 +33,17 @@ or use ordinary ggplot2 layers. No global theme or options are changed.
 }
 \details{
 All plotting controls follow \code{...} in public function signatures. Supply
-their full argument names; only the input object is positional.
+their full argument names. Only the input object is positional.
+
+All plots use \code{\link[=theme_glyvis]{theme_glyvis()}}. Add \code{ggplot2::theme()} to change an
+individual property, such as the legend position. Use \code{theme_glyvis()}
+and \code{glyvis_palette()} in related ggplot2 panels.
 
 Plot-specific controls are explicit named arguments of the corresponding
 plotting functions and their \code{autoplot()} methods. See \code{\link[=plot_pca]{plot_pca()}},
 \code{\link[=plot_plsda]{plot_plsda()}}, \code{\link[=plot_oplsda]{plot_oplsda()}}, \code{\link[=plot_tsne]{plot_tsne()}}, \code{\link[=plot_umap]{plot_umap()}},
 \code{\link[=plot_volcano]{plot_volcano()}}, \code{\link[=plot_roc]{plot_roc()}}, \code{\link[=plot_boxplot]{plot_boxplot()}}, \code{\link[=plot_heatmap]{plot_heatmap()}},
-\code{\link[=plot_corrplot]{plot_corrplot()}}, and \code{\link[=plot_logo]{plot_logo()}} for defaults and details.
+\code{\link[=plot_corrplot]{plot_corrplot()}}, \code{\link[=plot_bubble]{plot_bubble()}}, and \code{\link[=plot_logo]{plot_logo()}} for defaults and details.
 Glycan summaries document their controls in \code{\link[=plot_n_core_pie]{plot_n_core_pie()}},
 \code{\link[=plot_n_type_pie]{plot_n_type_pie()}}, \code{\link[=plot_n_branch_pie]{plot_n_branch_pie()}}, \code{\link[=plot_n_branch_bar]{plot_n_branch_bar()}},
 \code{\link[=plot_fuc_sia_pie]{plot_fuc_sia_pie()}}, \code{\link[=plot_o_type_pie]{plot_o_type_pie()}}, \code{\link[=plot_isomers_per_comp]{plot_isomers_per_comp()}},
@@ -53,14 +59,25 @@ Replace PCA \code{geom = "point"} with the default \code{label = FALSE},
 Move ggseqlogo arguments from \code{...} into \code{logo_args}.
 }
 
+\section{Labelling dense plots}{
+
+Use \code{label = c("S1", "S4")} on sample plots to identify just two samples.
+Other points remain visible. Loading and volcano labels take variable IDs.
+For 2 to 12 labels, long names may use a numbered key in the caption.
+Preserve this key when editing the caption. Repulsion can omit crowded
+text. On dense ranked plots, rank ticks take the place of overlapping IDs.
+Use \code{top_n} to select a shorter list or increase \code{height} to give labels room.
+}
+
 \section{Export}{
 
-Use \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} with explicit width, height and units, or
-\code{\link[tidyplots:save_plot]{tidyplots::save_plot()}}. PDF/SVG preserve vector elements and editable text;
-use a suitable graphics device and inspect labels at the final physical size.
-Large feature sets may require a larger output, label suppression, or an
-explicitly selected subset. Automatic label repulsion may omit crowded
-text but never removes the underlying observations.
+Set panel dimensions when creating the plot so that equal-unit axes,
+label spacing and cartoon sizes can use the final aspect ratio.
+\code{\link[tidyplots:save_plot]{tidyplots::save_plot()}} can size the file around a fixed panel.
+With \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}, supply the whole page width, height and units.
+PDF and SVG can preserve editable text. Large heatmaps and correlations
+use raster cells by default above 10,000 cells. Use \code{raster = FALSE} to
+retain vector tiles. Inspect fonts and labels at the final physical size.
 }
 
 \examples{
@@ -68,7 +85,7 @@ if (requireNamespace("glystats", quietly = TRUE)) {
   mat <- matrix(c(3, 8, 5, 9, 2, 7, 6, 4, 1, 5, 6, 2), nrow = 3,
     dimnames = list(paste0("V", 1:3), paste0("S", 1:4)))
   se <- SummarizedExperiment::SummarizedExperiment(assays = list(mat))
-  p <- plot_pca(se, label = TRUE, point_size = 2.5, title = "PCA")
-  p |> tidyplots::adjust_size(width = 80, height = 60)
+  p <- plot_pca(se, label = c("S1", "S4"), width = 65, height = 55)
+  p + ggplot2::labs(title = "Sample scores")
 }
 }

@@ -9,6 +9,7 @@ plot_glycans_per_site(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   glycan_col = NULL,
   title = NULL,
   width = NULL,
@@ -22,6 +23,7 @@ plot_sites_per_protein(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -41,28 +43,33 @@ samples with \code{\link[glydet:wsum]{glydet::wsum()}}. Abundance weighting requ
 finite, linear-scale abundances; missing values are omitted. These sums
 describe measured glycoforms, not independently measured protein abundance.}
 
+\item{label}{Show the count or scaled pooled abundance above each bar.
+Count labels are exact. Abundance labels use the same units as the axis.}
+
 \item{glycan_col}{Row-annotation column identifying glycans. With \code{NULL}
 (default), complete \code{glycan_structure} annotations are used. If structures
 are absent or incomplete, a message is printed and \code{glycan_composition}
 is used for the whole experiment, so structure and composition identifiers
 are never mixed. Supply a column name to select it explicitly.}
 
-\item{title}{Optional plot title. Defaults to \code{NULL}.}
+\item{title}{Optional plot title. Long strings wrap to fit the plot width.}
 
-\item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
-tidyplots defaults (50 by 50 mm); \code{NA} fills the available graphics device.
-These are not export-page dimensions.}
+\item{width, height}{Plot-area dimensions in millimetres, per panel for
+faceted boxplots. \code{NULL} selects a size for the plot type and data density.
+Use \code{NA} to fit the available device. Allow extra page space for axes,
+captions and legends.}
 
 \item{fontsize}{Base text size in points. Defaults to 9.}
 
 \item{family}{Font family. Defaults to \code{"sans"}.}
 
-\item{palette}{Color vector. A named vector maps group names to fixed colors
-across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+\item{palette}{A named colour vector maps groups to fixed colours across
+plots and subsets. Unnamed palettes follow factor order. \code{NULL}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \value{
 A \code{tidyplot}, also inheriting from \code{ggplot}. Its \code{data} contains
@@ -74,7 +81,8 @@ Draw single-colour bar plots with fixed bins \code{1}, \code{2}, \code{3}, \code
 \code{6}, \code{7}, and \verb{>=8}, pooling the annotations across all samples.
 }
 \details{
-Bars use the first colour in \code{palette}. The default plot area is 50 by 50 mm.
+Bars use the first colour in \code{palette}. The last bin is labelled \verb{8+}.
+The default panel width accommodates the category and value labels.
 
 \code{plot_glycans_per_site()} counts distinct glycans at each combination of
 \code{protein} and \code{protein_site}. In equal mode, the bar at \code{2} is the number

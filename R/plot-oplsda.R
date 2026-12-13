@@ -20,8 +20,11 @@
 #'   In this case, you can specify the column name in the sample information tibble
 #'   to be used for coloring.
 #'   If not provided, this function will try "group".
-#' @param label Whether to label samples in scores plots or variables in loadings
-#'   and S-plots. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. Crowded labels can be omitted by ggrepel.
+#'   For 2 to 12 labels, long IDs may be numbered in the panel with a
+#'   key in the caption. The original IDs are preserved in the data.
 #' @param add_ellipse Whether to add group ellipses to scores plots.
 #' @param point_size,alpha Point size and opacity for scores and S-plots.
 #' @param top_n Number of variables to retain in loadings or VIP plots. `NULL`
@@ -232,18 +235,19 @@ plot_oplsda.SummarizedExperiment <- function(
   } else {
     .assert_oplsda_p2_exist(df)
   }
-  .glyvis_loadings(
+  p <- .glyvis_loadings(
     df,
     "p1",
     y_type,
     label_col = .result_id_column(object, "variable"),
     ...
-  ) +
+  )
+  p +
     labs(
       x = "Predictive loading 1",
       y = if (y_type == "o1") "Orthogonal loading 1" else "Predictive loading 2"
     ) +
-    coord_equal()
+    .glyvis_equal(p)
 }
 
 .plot_oplsda_vip <- function(object, top_n = NULL, ...) {
@@ -255,8 +259,7 @@ plot_oplsda.SummarizedExperiment <- function(
     top_n = top_n,
     ...
   ) +
-    coord_flip() +
-    labs(x = "Variable", y = "VIP score")
+    labs(y = "VIP score")
 }
 
 .plot_oplsda_variance <- function(object, ...) {
@@ -266,7 +269,7 @@ plot_oplsda.SummarizedExperiment <- function(
     "prop_var_explained",
     ...
   ) +
-    labs(x = "Component", y = "Proportion of variance explained")
+    labs(x = "Component", y = "Variance explained")
 }
 
 .plot_oplsda_splot <- function(
@@ -283,17 +286,21 @@ plot_oplsda.SummarizedExperiment <- function(
     ),
     levels = c("Negative", "Other", "Positive")
   )
+  if (is.null(palette)) {
+    palette <- .glyvis_signed(levels(df$direction))
+  }
   .glyvis_scatter(
     df,
     "p1",
     "pcorr1",
     "direction",
+    shapes = FALSE,
     label_col = .result_id_column(object, "variable"),
     palette = palette,
     ...
-  ) |>
-    tidyplots::add_reference_lines(y = c(-0.5, 0.5), color = "grey60") |>
-    tidyplots::add(labs(x = "Predictive loading 1", y = "Correlation with p1"))
+  ) +
+    .glyvis_hline(c(-0.5, 0.5)) +
+    labs(x = "Predictive loading 1", y = "Correlation with p1")
 }
 
 .assert_oplsda_o1_exist <- function(df) {

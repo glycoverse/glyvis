@@ -14,9 +14,12 @@
 #'   are absent or incomplete, a message is printed and `glycan_composition`
 #'   is used for the whole experiment, so structure and composition identifiers
 #'   are never mixed. Supply a column name to select it explicitly.
+#' @param label Show the count or scaled pooled abundance above each bar.
+#'   Count labels are exact. Abundance labels use the same units as the axis.
 #' @inheritParams glyvis_plot_options
 #' @details
-#'   Bars use the first colour in `palette`. The default plot area is 50 by 50 mm.
+#'   Bars use the first colour in `palette`. The last bin is labelled `8+`.
+#'   The default panel width accommodates the category and value labels.
 #'
 #' @details
 #' `plot_glycans_per_site()` counts distinct glycans at each combination of
@@ -51,6 +54,7 @@ plot_glycans_per_site <- function(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   glycan_col = NULL,
   title = NULL,
   width = NULL,
@@ -102,12 +106,13 @@ plot_glycans_per_site <- function(
     entities,
     c("protein", "protein_site")
   )
-  .glycoproteomic_count_bar(
+  .glyvis_count_bars(
     df,
     weight,
     "Glycans per site",
-    "Number of sites",
+    if (weight == "equal") "Number of sites" else "Pooled glycoform abundance",
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,
@@ -123,6 +128,7 @@ plot_sites_per_protein <- function(
   x,
   ...,
   weight = "equal",
+  label = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -142,12 +148,17 @@ plot_sites_per_protein <- function(
     entities,
     "protein"
   )
-  .glycoproteomic_count_bar(
+  .glyvis_count_bars(
     df,
     weight,
     "Sites per protein",
-    "Number of proteins",
+    if (weight == "equal") {
+      "Number of proteins"
+    } else {
+      "Pooled glycoform abundance"
+    },
     ...,
+    label = label,
     title = title,
     width = width,
     height = height,
@@ -228,43 +239,4 @@ plot_sites_per_protein <- function(
     count = count,
     value = value
   )
-}
-
-.glycoproteomic_count_bar <- function(
-  df,
-  weight,
-  xlab,
-  ylab,
-  width = 50,
-  height = 50,
-  palette = NULL,
-  ...
-) {
-  p <- .glyvis_plot(
-    df,
-    "category",
-    "value",
-    width = width,
-    height = height,
-    palette = palette,
-    ...
-  )
-  y_scale <- p$scales$get_scales("y")
-  y_scale$expand <- expansion(mult = c(0, 0.06))
-  if (weight == "equal") {
-    y_scale$breaks <- function(limits) {
-      breaks <- pretty(limits)
-      breaks[breaks >= 0 & breaks == floor(breaks)]
-    }
-  }
-  p +
-    geom_col(
-      fill = if (is.null(palette)) glyvis_colors[1] else palette[[1]],
-      width = 0.65
-    ) +
-    labs(
-      x = xlab,
-      y = if (weight == "equal") ylab else "Pooled glycoform abundance"
-    ) +
-    theme(legend.position = "none")
 }

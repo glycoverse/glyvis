@@ -21,12 +21,26 @@
 #' When only some fold changes are missing, the available values are plotted
 #' without changing the supplied results.
 #'
+#' @details
+#' The legend counts points in each class. "Other" includes all measured
+#' points that miss either cutoff (stored as `"Unchanged"` in `data$status`).
+#' A reported zero p-value is plotted one unit above the largest finite
+#' negative log p-value or threshold, with the position noted in the caption.
+#' The input p-values are unchanged.
+#'
 #' @param x An object to be plotted.
 #' @param log2fc_cutoff The log2 fold change cutoff. Defaults to 1.
 #' @param p_cutoff The p-value cutoff. Defaults to 0.05.
 #' @param p_col The column name for p-value. Defaults to "p_adj".
 #'   Can also be "p_val" (raw p-values without multiple testing correction).
-#' @param label Whether to label variables. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. When the selected hits leave room between the fold-change
+#'   guides, their labels use that space with leaders to the points.
+#'   Otherwise labels are placed locally. Crowded labels can be omitted
+#'   by ggrepel.
+#'   For 2 to 12 labels, long IDs may be numbered in the panel with a
+#'   key in the caption. The original IDs are preserved in the data.
 #' @param point_size,alpha Point size and opacity.
 #' @inheritParams glyvis_plot_options
 #'

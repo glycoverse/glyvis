@@ -11,6 +11,7 @@
 #'   duplicate measurements. Missing abundances are omitted; negative and
 #'   infinite values and recorded non-raw scales are rejected.
 #' @inheritParams glyvis_plot_options
+#' @inheritParams plot_n_core_pie
 #' @details
 #' Categories are ordered as `Fuc+, Sia+`, `Fuc+, Sia-`, `Fuc-, Sia+`, and
 #' `Fuc-, Sia-`. Fucose is inferred from `dHex` (including concrete Fuc);
@@ -34,6 +35,8 @@ plot_fuc_sia_pie <- function(
   x,
   ...,
   weight = "equal",
+  layout = "auto",
+  digits = 1L,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -120,6 +123,8 @@ plot_fuc_sia_pie <- function(
   .n_pie(
     df,
     ...,
+    layout = layout,
+    digits = digits,
     title = title,
     width = width,
     height = height,
