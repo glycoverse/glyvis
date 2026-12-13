@@ -133,9 +133,12 @@
     shapes &&
       !is.null(values) &&
       !is.numeric(values) &&
-      nlevels(as.factor(values)) <= length(symbols)
+      (nlevels(as.factor(values)) <= length(symbols) || anyNA(values))
   ) {
     ids <- levels(as.factor(values))
+    if (length(ids) > length(symbols)) {
+      symbols <- rep(21, length(ids))
+    }
     p <- p +
       geom_point(
         aes(

@@ -70,3 +70,33 @@ test_that("legends wrap identifiers without changing data or splitting short tok
   expect_equal(.glyvis_wrap("ABC", 1), "A\nB\nC")
   expect_equal(.glyvis_wrap("Hex(5)HexNAc(4)", 14), "Hex(5)\nHexNAc(4)")
 })
+
+test_that("long plot titles are fitted without changing short or math titles", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  long <- "Principal component analysis of samples with unusually lengthy group identifiers"
+  df <- data.frame(x = 1:3, y = 3:1)
+  p <- .glyvis_plot(df, "x", "y", title = long, width = 50)
+  expect_equal(gsub("\n", " ", p$labels$title), long)
+  expect_lte(
+    .glyvis_text_mm(p$labels$title, 10.8, "sans", "bold")["width", 1],
+    50
+  )
+  wider <- .glyvis_plot(
+    df,
+    "x",
+    "y",
+    title = long,
+    width = 50,
+    title_width = 100
+  )
+  expect_lt(
+    length(strsplit(wider$labels$title, "\n")[[1]]),
+    length(strsplit(p$labels$title, "\n")[[1]])
+  )
+  math <- expression(log[2] ~ abundance)
+  expect_identical(.glyvis_plot(df, "x", "y", title = math)$labels$title, math)
+  expect_identical(
+    .glyvis_fit_text("Line one\nLine two", 50, 10, "sans"),
+    "Line one\nLine two"
+  )
+})

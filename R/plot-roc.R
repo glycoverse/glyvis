@@ -262,7 +262,16 @@ plot_roc.SummarizedExperiment <- function(
       ),
       labels = p$scales$get_scales("colour")$labels
     ) +
-    geom_abline(linetype = "42", colour = "#788796", linewidth = 0.27) +
+    annotate(
+      "segment",
+      x = 0,
+      y = 0,
+      xend = 1,
+      yend = 1,
+      linetype = "42",
+      colour = "#788796",
+      linewidth = 0.27
+    ) +
     .glyvis_equal(p) +
     labs(x = "1 - specificity", y = "Sensitivity") +
     theme(

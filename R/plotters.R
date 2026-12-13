@@ -9,6 +9,7 @@
   fontsize = 9,
   family = "sans",
   palette = NULL,
+  title_width = NULL,
   ...
 ) {
   rlang::check_dots_empty()
@@ -41,6 +42,21 @@
     downsample = "first",
     labels = identity
   )
+  if (is.character(title) && length(title) == 1L && !is.na(title)) {
+    if (is.null(title_width)) {
+      title_width <- p$tidyplot$width
+    }
+    if (is.na(title_width)) {
+      title_width <- 65
+    }
+    title <- .glyvis_fit_text(
+      title,
+      title_width,
+      style$plot.title$size,
+      family,
+      "bold"
+    )
+  }
   p <- p + labs(title = title, colour = NULL, fill = NULL)
   .glyvis_legend(p, if (!is.null(group)) df[[group]])
 }

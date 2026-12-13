@@ -92,3 +92,15 @@ test_that("missing sample groups use a visible symbol on white", {
   )
   expect_no_warning(ggplot2::ggplotGrob(p))
 })
+
+test_that("unassigned samples keep the cross even with many groups", {
+  df <- data.frame(
+    x = 1:7,
+    y = 7:1,
+    id = letters[1:7],
+    group = factor(c(LETTERS[1:6], NA))
+  )
+  p <- .glyvis_scatter(df, "x", "y", "group", "id")
+  expect_equal(ggplot2::layer_data(p)$shape, c(rep(21, 6), 4))
+  expect_no_warning(ggplot2::ggplotGrob(p))
+})

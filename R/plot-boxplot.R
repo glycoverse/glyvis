@@ -187,6 +187,7 @@ plot_boxplot.SummarizedExperiment <- function(
     group = plot_group,
     width = width,
     height = height,
+    title_width = width * min(n, ncol),
     ...
   )
   # Respect the original feature order without changing the fortified IDs.
@@ -198,7 +199,7 @@ plot_boxplot.SummarizedExperiment <- function(
     max(nchar(group_ids, keepNA = FALSE)) * char_mm * length(group_ids) >
       space * 0.86
   ) {
-    p <- p + guides(x = guide_axis(angle = 45))
+    p <- p + guides(x = guide_axis(angle = 90))
   }
   p +
     labs(
