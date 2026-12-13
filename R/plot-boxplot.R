@@ -10,8 +10,12 @@
 #' @param x An object to be plotted.
 #' @param points Whether to show observations as jittered points. Boxes show
 #'   medians and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-#'   only when `points = FALSE`.
-#' @param ncol Number of facet columns. `NULL` chooses up to three columns.
+#'   only when `points = FALSE`. Points use reproducible horizontal jitter.
+#'   Missing observations are omitted from both layers.
+#' @param point_position Draw observations `"beside"` each box (default)
+#'   to keep the median visible, or `"overlay"` them on the box.
+#' @param ncol Number of facet columns. `NULL` uses a near-square layout.
+#'   The `width` and `height` arguments apply to each panel.
 #' @param label_width Width used to wrap facet labels without truncation.
 #' @param scales Facet axis scales, passed to [ggplot2::facet_wrap()]. Defaults
 #'   to `"free_y"`; use `"fixed"` for comparisons across facets.
@@ -30,6 +34,7 @@ plot_boxplot <- function(
   scales = "free_y",
   log_transform = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -61,6 +66,7 @@ plot_boxplot.SummarizedExperiment <- function(
   log_transform = NULL,
   variables = NULL,
   points = TRUE,
+  point_position = "beside",
   title = NULL,
   width = NULL,
   height = NULL,
@@ -90,6 +96,7 @@ plot_boxplot.SummarizedExperiment <- function(
     family = family,
     palette = palette,
     points = points,
+    point_position = point_position,
     ncol = ncol,
     label_width = label_width,
     scales = scales,
@@ -109,6 +116,8 @@ plot_boxplot.SummarizedExperiment <- function(
   ncol = NULL,
   label_width = 24,
   scales = "free_y",
+  width = NULL,
+  height = NULL,
   ...,
   log_transform = NULL
 ) {
@@ -133,22 +142,73 @@ plot_boxplot.SummarizedExperiment <- function(
   df <- .fortify_experiment(exp)
   # Select from colData before fortification repairs annotation collisions.
   plot_group <- make.unique(c(names(df), ".plot_group"))[[ncol(df) + 1L]]
-  df[[plot_group]] <- rep(sample_info[[group_col]], times = nrow(exp))
-  group_col <- plot_group
+  groups <- as.factor(sample_info[[group_col]])
+  df[[plot_group]] <- rep(groups, times = nrow(exp))
   if (transformation$log_transform) {
     df$value <- log2(df$value + 1e-6)
   }
 
+  n <- nrow(exp)
   if (is.null(ncol)) {
-    ncol <- min(3L, ceiling(sqrt(nrow(exp))))
+    ncol <- ceiling(sqrt(n))
   }
+  checkmate::assert_count(ncol, positive = TRUE)
   checkmate::assert_count(label_width, positive = TRUE)
-  .glyvis_boxplot(df, x = group_col, value = "value", group = group_col, ...) +
-    labs(x = "Group", y = .abundance_label(transformation, boxplot = TRUE)) +
+  group_ids <- unique(as.character(groups))
+  if (is.null(width)) {
+    width <- max(
+      if (n <= 2) {
+        50
+      } else if (n <= 6) {
+        42
+      } else if (n <= 16) {
+        34
+      } else {
+        28
+      },
+      7 * length(group_ids)
+    )
+  }
+  if (is.null(height)) {
+    height <- if (n <= 2) {
+      46
+    } else if (n <= 6) {
+      38
+    } else if (n <= 16) {
+      31
+    } else {
+      27
+    }
+  }
+  p <- .glyvis_boxplot(
+    df,
+    x = plot_group,
+    value = "value",
+    group = plot_group,
+    width = width,
+    height = height,
+    ...
+  )
+  # Respect the original feature order without changing the fortified IDs.
+  ids <- unique(df$.variable)
+  space <- if (is.na(width)) 42 else width
+  char_mm <- 0.59 * p$theme$strip.text$size / .pt
+  wrap <- min(label_width, max(1, floor(space / char_mm)))
+  if (
+    max(nchar(group_ids, keepNA = FALSE)) * char_mm * length(group_ids) >
+      space * 0.86
+  ) {
+    p <- p + guides(x = guide_axis(angle = 45))
+  }
+  p +
+    labs(
+      x = if (group_col != "group") group_col,
+      y = .abundance_label(transformation, boxplot = TRUE)
+    ) +
     facet_wrap(
-      vars(!!rlang::sym(".variable")),
+      vars(.variable = factor(!!rlang::sym(".variable"), levels = !!ids)),
       scales = scales,
       ncol = ncol,
-      labeller = as_labeller(function(x) .glyvis_wrap(x, label_width))
+      labeller = as_labeller(function(x) .glyvis_wrap(x, wrap))
     )
 }

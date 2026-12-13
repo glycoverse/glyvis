@@ -22,6 +22,7 @@
   raster = NULL,
   na_col = "#C2C9CF",
   points = TRUE,
+  point_position = "beside",
   ncol = NULL,
   label_width = 24,
   scales = "free_y",
@@ -80,9 +81,14 @@ remain vector elements on vector devices.}
 
 \item{points}{Whether to show observations as jittered points. Boxes show
 medians and quartiles with 1.5-IQR whiskers. Outliers are drawn separately
-only when \code{points = FALSE}.}
+only when \code{points = FALSE}. Points use reproducible horizontal jitter.
+Missing observations are omitted from both layers.}
 
-\item{ncol}{Number of facet columns. \code{NULL} chooses up to three columns.}
+\item{point_position}{Draw observations \code{"beside"} each box (default)
+to keep the median visible, or \code{"overlay"} them on the box.}
+
+\item{ncol}{Number of facet columns. \code{NULL} uses a near-square layout.
+The \code{width} and \code{height} arguments apply to each panel.}
 
 \item{label_width}{Width used to wrap facet labels without truncation.}
 
@@ -123,7 +129,7 @@ Possible \code{type}s of plots:
 Heatmap options (\code{scale}, \code{cluster_rows}, \code{cluster_cols},
 \code{row_cluster_tree}, \code{col_cluster_tree}, \code{show_rownames}, \code{show_colnames},
 \code{annotation_col}, \code{annotation_palette}, \code{raster}, \code{na_col}) apply only to \code{type = "heatmap"}.
-Boxplot options (\code{points}, \code{ncol}, \code{label_width}, \code{scales}) apply only to
+Boxplot options (\code{points}, \code{point_position}, \code{ncol}, \code{label_width}, \code{scales}) apply only to
 \code{type = "boxplot"}.
 
 \code{fortify()} returns \code{.sample} and \code{.variable}

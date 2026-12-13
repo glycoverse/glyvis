@@ -45,23 +45,52 @@
   .glyvis_legend(p, if (!is.null(group)) df[[group]])
 }
 
-.glyvis_boxplot <- function(df, x, value, group = NULL, points = TRUE, ...) {
+.glyvis_boxplot <- function(
+  df,
+  x,
+  value,
+  group,
+  points = TRUE,
+  point_position = "beside",
+  ...
+) {
   checkmate::assert_flag(points)
-  p <- .glyvis_plot(df, x, value, group, ...) |>
-    tidyplots::add_boxplot(
-      show_outliers = !points,
-      linewidth = 0.4,
-      alpha = 0.2
+  checkmate::assert_choice(point_position, c("beside", "overlay"))
+  beside <- points && point_position == "beside"
+  p <- .glyvis_plot(df, x, value, group, ...) +
+    geom_boxplot(
+      width = if (beside) 0.36 else 0.58,
+      position = position_nudge(x = if (beside) -0.18 else 0),
+      staplewidth = 0.45,
+      linewidth = 0.34,
+      median.linewidth = 0.58,
+      alpha = 0.14,
+      outlier.shape = if (points) NA else 19,
+      outlier.size = 1.15,
+      outlier.alpha = 0.85,
+      na.rm = TRUE
     )
   if (points) {
-    p <- tidyplots::add_data_points_jitter(
-      p,
-      size = 1,
-      alpha = 0.6,
-      jitter_width = 0.12
-    )
+    p <- p +
+      geom_point(
+        mapping = if (beside) {
+          aes(x = stage(.data[[x]], after_scale = .data$x + 0.24))
+        },
+        position = position_jitter(
+          width = if (beside) 0.13 else 0.16,
+          height = 0,
+          seed = 42
+        ),
+        shape = 21,
+        colour = "white",
+        stroke = 0.22,
+        size = 1.35,
+        alpha = 0.73,
+        show.legend = FALSE,
+        na.rm = TRUE
+      )
   }
-  p + theme(legend.position = "none")
+  p + theme(legend.position = "none", panel.grid.major.y = .glyvis_grid())
 }
 
 .glyvis_top <- function(df, score, top_n) {
