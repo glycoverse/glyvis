@@ -15,7 +15,10 @@ plot_heatmap(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -35,7 +38,10 @@ plot_heatmap(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -65,6 +71,16 @@ be computed.}
 
 \item{show_colnames}{Whether to display column labels. \code{NULL} displays them
 automatically for at most 40 samples.}
+
+\item{annotation_col}{Optional column in \code{colData(x)} for a categorical
+sample strip. The strip follows the filtered and clustered sample order.}
+
+\item{annotation_palette}{Optional colours for the sample strip. Name the
+colours by group to use the same assignments across figures.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
 
 \item{na_col}{Color for missing values.}
 

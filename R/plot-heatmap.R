@@ -20,6 +20,13 @@
 #' @param show_rownames Whether to display row labels. Defaults to `FALSE`.
 #' @param show_colnames Whether to display column labels. `NULL` displays them
 #'   automatically for at most 40 samples.
+#' @param annotation_col Optional column in `colData(x)` for a categorical
+#'   sample strip. The strip follows the filtered and clustered sample order.
+#' @param annotation_palette Optional colours for the sample strip. Name the
+#'   colours by group to use the same assignments across figures.
+#' @param raster Draw cells as a raster. `NULL` uses a raster above 10,000
+#'   cells. Set to `FALSE` for vector tiles at any size. Text and trees
+#'   remain vector elements on vector devices.
 #' @param na_col Color for missing values.
 #' @inheritParams glyvis_plot_options
 #' @inheritParams glyvis_abundance_scale
@@ -43,7 +50,10 @@ plot_heatmap <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -68,7 +78,10 @@ plot_heatmap.SummarizedExperiment <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   log_transform = NULL,
   title = NULL,
   width = NULL,
@@ -94,6 +107,9 @@ plot_heatmap.SummarizedExperiment <- function(
     col_cluster_tree = col_cluster_tree,
     show_rownames = show_rownames,
     show_colnames = show_colnames,
+    annotation_col = annotation_col,
+    annotation_palette = annotation_palette,
+    raster = raster,
     na_col = na_col,
     log_transform = log_transform
   )
@@ -112,8 +128,14 @@ plot_heatmap.SummarizedExperiment <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   palette = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
   ...,
   log_transform = NULL
 ) {
@@ -137,6 +159,17 @@ plot_heatmap.SummarizedExperiment <- function(
   }
   if (is.null(colnames(mat))) {
     colnames(mat) <- paste0("Sample ", seq_len(ncol(mat)))
+  }
+  checkmate::assert_string(annotation_col, null.ok = TRUE)
+  if (!is.null(annotation_col)) {
+    metadata <- SummarizedExperiment::colData(exp)
+    if (!annotation_col %in% colnames(metadata)) {
+      cli::cli_abort(
+        "Can't find column {.field {annotation_col}} in `colData()`."
+      )
+    }
+    groups <- as.factor(metadata[[annotation_col]])
+    names(groups) <- colnames(mat)
   }
   mat <- .filter_zero_variance(mat)$mat
   if (!nrow(mat) || !ncol(mat)) {
@@ -173,15 +206,6 @@ plot_heatmap.SummarizedExperiment <- function(
     ),
     value = as.vector(mat)
   )
-  p <- .glyvis_plot(
-    df,
-    "sample",
-    "variable",
-    "value",
-    palette = palette,
-    ...
-  ) |>
-    tidyplots::add_heatmap(rotate_labels = 90)
   limits <- if (scale != "none") {
     bound <- max(abs(mat), na.rm = TRUE)
     if (!is.finite(bound) || bound == 0) {
@@ -191,46 +215,117 @@ plot_heatmap.SummarizedExperiment <- function(
   } else {
     NULL
   }
-  p <- tidyplots::adjust_colors(p, palette, limits = limits, na.value = na_col)
-  if (!show_rownames) {
-    p <- tidyplots::remove_y_axis_labels(p)
-  }
   if (is.null(show_colnames)) {
     show_colnames <- ncol(mat) <= 40
   }
-  if (!show_colnames) {
-    p <- tidyplots::remove_x_axis_labels(p)
+  if (!row_cluster_tree) {
+    row_tree <- FALSE
   }
-  p <- .add_heatmap_trees(
-    p,
-    if (row_cluster_tree) row_tree else FALSE,
-    if (col_cluster_tree) col_tree else FALSE,
-    nrow(mat),
-    ncol(mat)
-  )
-  p +
-    labs(
-      x = NULL,
-      y = NULL,
-      fill = if (scale == "none") {
-        .abundance_label(transformation)
-      } else {
-        "Z score"
-      },
-      color = if (scale == "none") {
-        .abundance_label(transformation)
-      } else {
-        "Z score"
+  if (!col_cluster_tree) {
+    col_tree <- FALSE
+  }
+  checkmate::assert_number(fontsize, lower = 1, finite = TRUE)
+  line <- 1.16 * fontsize / .pt
+  if (is.null(width)) {
+    width <- max(
+      if (ncol(mat) > 40) 75 else 50,
+      if (show_colnames) {
+        ncol(mat) * line * (1 + 0.2 * inherits(row_tree, "hclust"))
       }
+    )
+  }
+  if (is.null(height)) {
+    height <- max(
+      if (nrow(mat) > 70) 70 else 50,
+      if (show_rownames) {
+        nrow(mat) * line * (1 + 0.2 * inherits(col_tree, "hclust"))
+      }
+    )
+  }
+  key <- if (scale == "none") .abundance_label(transformation) else "Z score"
+  p <- .glyvis_matrix(
+    df,
+    "sample",
+    "variable",
+    "value",
+    palette,
+    limits,
+    na_col,
+    show_colnames,
+    show_rownames,
+    raster,
+    right = inherits(row_tree, "hclust"),
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    ...
+  ) +
+    labs(fill = key, colour = key)
+  strip <- 0
+  if (!is.null(annotation_col)) {
+    strip <- nrow(mat) * 0.075
+    samples <- levels(df$sample)
+    annotations <- data.frame(
+      sample = factor(samples, levels = samples),
+      group = unname(groups[samples]),
+      y = nrow(mat) + 0.5 + 0.6 * strip
+    )
+    p <- .add_sample_strip(
+      p,
+      annotations,
+      annotation_col,
+      annotation_palette,
+      na_col,
+      strip
+    )
+  }
+  .add_heatmap_trees(p, row_tree, col_tree, nrow(mat), ncol(mat), strip)
+}
+
+.add_sample_strip <- function(p, annotations, title, palette, na_col, strip) {
+  p$mapping$colour <- NULL
+  colours <- .glyvis_colours(annotations$group, palette)
+  keys <- .glyvis_keys(p, annotations$group, key_width = 8)
+  p <- suppressMessages(
+    p +
+      scale_colour_manual(
+        values = colours,
+        na.value = na_col,
+        labels = keys$labels
+      )
+  )
+  p <- p +
+    geom_tile(
+      data = annotations,
+      mapping = aes(
+        x = .data$sample,
+        y = .data$y,
+        colour = .data$group,
+        fill = after_scale(.data$colour)
+      ),
+      width = 1,
+      height = 0.8 * strip,
+      linewidth = 0,
+      inherit.aes = FALSE
     ) +
-    theme(axis.ticks = element_blank(), legend.position = "right")
+    labs(colour = if (title == "group") "Group" else title)
+  p +
+    guides(
+      colour = guide_legend(
+        position = "bottom",
+        ncol = keys$ncol,
+        override.aes = list(linewidth = 0),
+        theme = theme(legend.title.position = "left")
+      )
+    )
 }
 
 # Keep trees in the same coordinate system as the heatmap so that tips stay
 # aligned with cell centers when the returned tidyplot is resized or styled.
-.add_heatmap_trees <- function(p, row_tree, col_tree, nrow, ncol) {
+.add_heatmap_trees <- function(p, row_tree, col_tree, nrow, ncol, strip) {
   xlim <- c(0.5, ncol + 0.5)
-  ylim <- c(0.5, nrow + 0.5)
+  top <- nrow + 0.5 + strip
+  ylim <- c(0.5, top)
   for (axis in c("row", "col")) {
     tree <- if (axis == "row") row_tree else col_tree
     if (!inherits(tree, "hclust")) {
@@ -250,11 +345,10 @@ plot_heatmap.SummarizedExperiment <- function(
       )
       xlim[1] <- 0.5 - ncol * 0.2
     } else {
-      segments$y <- nrow + 0.5 + nrow * (0.02 + 0.16 * segments$y / height)
-      segments$yend <- nrow +
-        0.5 +
+      segments$y <- top + nrow * (0.02 + 0.16 * segments$y / height)
+      segments$yend <- top +
         nrow * (0.02 + 0.16 * segments$yend / height)
-      ylim[2] <- nrow + 0.5 + nrow * 0.2
+      ylim[2] <- top + nrow * 0.2
     }
     p <- p +
       ggplot2::geom_segment(
@@ -266,15 +360,13 @@ plot_heatmap.SummarizedExperiment <- function(
           yend = .data$yend
         ),
         inherit.aes = FALSE,
-        colour = "black",
-        linewidth = 0.3,
+        colour = .glyvis_muted,
+        linewidth = if (length(tree$order) > 80) 0.16 else 0.25,
+        alpha = min(1, max(0.1, 250 / length(tree$order))),
         show.legend = FALSE
       )
   }
-  # add_heatmap() already supplies Cartesian coordinates. Updating its limits
-  # avoids a redundant coordinate replacement message.
-  p$coordinates$limits <- list(x = xlim, y = ylim)
-  p
+  p + coord_cartesian(xlim = xlim, ylim = ylim, expand = FALSE)
 }
 
 .heatmap_tree_segments <- function(tree) {

@@ -12,6 +12,9 @@ plot_corrplot(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -27,6 +30,9 @@ plot_corrplot(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -42,6 +48,9 @@ plot_corrplot(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -61,6 +70,15 @@ plot_corrplot(
 
 \item{triangle}{Part of the matrix to display: \code{"lower"} (default), \code{"upper"},
 or \code{"full"}. Colors always span -1 to 1.}
+
+\item{show_names}{Show row and column IDs. \code{NULL} displays names for up
+to 40 variables. Only tick labels are hidden on larger matrices.}
+
+\item{na_col}{Color for missing values.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 

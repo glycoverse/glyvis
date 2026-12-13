@@ -19,7 +19,7 @@
 #'
 #' @details Heatmap options (`scale`, `cluster_rows`, `cluster_cols`,
 #'   `row_cluster_tree`, `col_cluster_tree`, `show_rownames`, `show_colnames`,
-#'   `na_col`) apply only to `type = "heatmap"`.
+#'   `annotation_col`, `annotation_palette`, `raster`, `na_col`) apply only to `type = "heatmap"`.
 #'   Boxplot options (`points`, `ncol`, `label_width`, `scales`) apply only to
 #'   `type = "boxplot"`.
 #'
@@ -44,7 +44,10 @@ autoplot.SummarizedExperiment <- function(
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   points = TRUE,
   ncol = NULL,
   label_width = 24,
@@ -69,6 +72,9 @@ autoplot.SummarizedExperiment <- function(
       col_cluster_tree = col_cluster_tree,
       show_rownames = show_rownames,
       show_colnames = show_colnames,
+      annotation_col = annotation_col,
+      annotation_palette = annotation_palette,
+      raster = raster,
       na_col = na_col
     ),
     boxplot = list(

@@ -14,6 +14,9 @@ autoplot.glystats_cor_res <- function(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -33,6 +36,9 @@ autoplot.glystats_cor_res <- function(
     palette = palette,
     label = label,
     digits = digits,
-    triangle = triangle
+    triangle = triangle,
+    show_names = show_names,
+    na_col = na_col,
+    raster = raster
   )
 }

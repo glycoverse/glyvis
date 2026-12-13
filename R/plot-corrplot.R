@@ -13,6 +13,9 @@
 #' @param digits Number of decimal places for coefficient labels.
 #' @param triangle Part of the matrix to display: `"lower"` (default), `"upper"`,
 #'   or `"full"`. Colors always span -1 to 1.
+#' @param show_names Show row and column IDs. `NULL` displays names for up
+#'   to 40 variables. Only tick labels are hidden on larger matrices.
+#' @inheritParams plot_heatmap
 #' @inheritParams glyvis_plot_options
 #'
 #' @returns A `tidyplot` object, also inheriting from `ggplot`.
@@ -23,6 +26,9 @@ plot_corrplot <- function(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -43,6 +49,9 @@ plot_corrplot.glystats_cor_res <- function(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -62,7 +71,10 @@ plot_corrplot.glystats_cor_res <- function(
     palette = palette,
     label = label,
     digits = digits,
-    triangle = triangle
+    triangle = triangle,
+    show_names = show_names,
+    na_col = na_col,
+    raster = raster
   )
 }
 
@@ -76,6 +88,9 @@ plot_corrplot.SummarizedExperiment <- function(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -96,7 +111,10 @@ plot_corrplot.SummarizedExperiment <- function(
     palette = palette,
     label = label,
     digits = digits,
-    triangle = triangle
+    triangle = triangle,
+    show_names = show_names,
+    na_col = na_col,
+    raster = raster
   )
 }
 
@@ -109,7 +127,14 @@ plot_corrplot.SummarizedExperiment <- function(
   label = FALSE,
   digits = 2,
   triangle = "lower",
+  show_names = NULL,
+  na_col = "#C2C9CF",
+  raster = NULL,
   palette = NULL,
+  width = NULL,
+  height = NULL,
+  fontsize = 9,
+  family = "sans",
   ...
 ) {
   if (is.null(palette)) {
@@ -117,6 +142,9 @@ plot_corrplot.SummarizedExperiment <- function(
   }
   checkmate::assert_choice(triangle, c("lower", "upper", "full"))
   checkmate::assert_flag(label)
+  checkmate::assert_flag(show_names, null.ok = TRUE)
+  checkmate::assert_count(digits)
+  checkmate::assert_number(fontsize, lower = 1, finite = TRUE)
   r <- cor_res$raw_result$r
   n <- nrow(r)
   ids <- colnames(r)
@@ -142,24 +170,70 @@ plot_corrplot.SummarizedExperiment <- function(
     y = factor(ids[index[, 1]], levels = rev(ids)),
     coefficient = r[index]
   )
-  p <- .glyvis_plot(df, "x", "y", "coefficient", palette = palette, ...) |>
-    tidyplots::add_heatmap(rotate_labels = 45) |>
-    tidyplots::adjust_colors(palette, limits = c(-1, 1), na.value = "grey90")
-  p <- suppressMessages(
-    p +
-      labs(x = NULL, y = NULL, fill = "Correlation", color = "Correlation") +
-      coord_equal() +
-      theme(legend.position = "right", axis.ticks = element_blank())
+  if (is.null(show_names)) {
+    show_names <- n <= 40L
+  }
+  cells <- if (triangle == "full") n else n - 1L
+  # Reserve space for the sign, leading zero and decimal point as well as
+  # significant digits. Use a square layout when neither side is specified.
+  label_pt <- fontsize * 0.83
+  text_width <- (digits + if (digits) 3 else 2) * 0.56
+  side <- max(
+    50,
+    if (show_names) cells * fontsize / .pt * 1.15,
+    if (label) cells * (text_width * label_pt / .pt + 1)
   )
+  if (is.null(width)) {
+    width <- if (is.null(height)) side else height
+  }
+  if (is.null(height)) {
+    height <- width
+  }
+  p <- .glyvis_matrix(
+    df,
+    "x",
+    "y",
+    "coefficient",
+    palette,
+    c(-1, 1),
+    na_col,
+    show_names,
+    show_names,
+    raster,
+    upper = triangle == "upper",
+    width = width,
+    height = height,
+    fontsize = fontsize,
+    family = family,
+    ...
+  ) +
+    labs(fill = "Correlation") +
+    coord_fixed(expand = FALSE)
   if (label) {
-    p <- tidyplots::add(
-      p,
-      geom_text(
-        aes(label = round(.data$coefficient, digits)),
-        color = "black",
-        size = 2.6
+    room <- min(c(width, height, side), na.rm = TRUE) / cells
+    size <- min(label_pt, (room - 0.5) * .pt / text_width)
+    if (size < 5) {
+      cli::cli_warn(
+        "Cell labels may overlap. Increase {.arg width} and {.arg height} or reduce {.arg digits}."
       )
+    }
+    df$text <- formatC(
+      round(df$coefficient, digits) + 0,
+      format = "f",
+      digits = digits
     )
+    df$text[is.na(df$coefficient)] <- ""
+    p <- p +
+      geom_text(
+        data = df,
+        aes(
+          label = .data$text,
+          colour = after_scale(.glyvis_text_colour(.data$fill))
+        ),
+        size = max(5.5, size) / .pt,
+        family = family,
+        show.legend = FALSE
+      )
   }
   p
 }

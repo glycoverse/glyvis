@@ -17,7 +17,10 @@
   col_cluster_tree = TRUE,
   show_rownames = FALSE,
   show_colnames = NULL,
-  na_col = "grey90",
+  annotation_col = NULL,
+  annotation_palette = NULL,
+  raster = NULL,
+  na_col = "#C2C9CF",
   points = TRUE,
   ncol = NULL,
   label_width = 24,
@@ -62,6 +65,16 @@ be computed.}
 
 \item{show_colnames}{Whether to display column labels. \code{NULL} displays them
 automatically for at most 40 samples.}
+
+\item{annotation_col}{Optional column in \code{colData(x)} for a categorical
+sample strip. The strip follows the filtered and clustered sample order.}
+
+\item{annotation_palette}{Optional colours for the sample strip. Name the
+colours by group to use the same assignments across figures.}
+
+\item{raster}{Draw cells as a raster. \code{NULL} uses a raster above 10,000
+cells. Set to \code{FALSE} for vector tiles at any size. Text and trees
+remain vector elements on vector devices.}
 
 \item{na_col}{Color for missing values.}
 
@@ -109,7 +122,7 @@ Possible \code{type}s of plots:
 \details{
 Heatmap options (\code{scale}, \code{cluster_rows}, \code{cluster_cols},
 \code{row_cluster_tree}, \code{col_cluster_tree}, \code{show_rownames}, \code{show_colnames},
-\code{na_col}) apply only to \code{type = "heatmap"}.
+\code{annotation_col}, \code{annotation_palette}, \code{raster}, \code{na_col}) apply only to \code{type = "heatmap"}.
 Boxplot options (\code{points}, \code{ncol}, \code{label_width}, \code{scales}) apply only to
 \code{type = "boxplot"}.
 
