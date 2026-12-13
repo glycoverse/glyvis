@@ -168,7 +168,6 @@
 <text x='482.15' y='332.96' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='4.41px' lengthAdjust='spacingAndGlyphs'>7</text>
 <text x='370.53' y='345.78' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='111.07px' lengthAdjust='spacingAndGlyphs'>Position relative to glycosite</text>
 <text transform='translate(232.49,268.04) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='67.53px' lengthAdjust='spacingAndGlyphs'>Information (bits)</text>
-<rect x='262.22' y='353.31' width='216.62' height='8.50' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <rect x='262.80' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #CF5C39;' />
 <rect x='302.59' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #3068A1;' />
 <rect x='340.62' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #232F3C;' />

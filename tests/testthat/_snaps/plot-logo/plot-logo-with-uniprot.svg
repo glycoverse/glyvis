@@ -94,7 +94,6 @@
 <text x='455.38' y='332.96' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='4.41px' lengthAdjust='spacingAndGlyphs'>5</text>
 <text x='376.04' y='345.78' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='111.07px' lengthAdjust='spacingAndGlyphs'>Position relative to glycosite</text>
 <text transform='translate(259.30,268.04) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='42.02px' lengthAdjust='spacingAndGlyphs'>Probability</text>
-<rect x='306.64' y='353.31' width='138.80' height='8.50' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <rect x='307.22' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #232F3C;' />
 <rect x='370.35' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8461A5;' />
 <rect x='414.54' y='353.89' width='7.34' height='7.34' style='stroke-width: 0.87; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #168577;' />

@@ -126,7 +126,6 @@
 <text transform='translate(385.96,352.66) rotate(-90)' text-anchor='end' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='15.41px' lengthAdjust='spacingAndGlyphs'>M_3</text>
 <text transform='translate(398.85,352.66) rotate(-90)' text-anchor='end' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='14.09px' lengthAdjust='spacingAndGlyphs'>Y_1</text>
 <text transform='translate(411.73,352.66) rotate(-90)' text-anchor='end' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='14.09px' lengthAdjust='spacingAndGlyphs'>Y_2</text>
-<rect x='423.95' y='231.91' width='38.74' height='93.78' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <text x='423.95' y='238.18' style='font-size: 7.92px; font-weight: bold; fill: #232F3C; font-family: sans;' textLength='38.74px' lengthAdjust='spacingAndGlyphs'>Correlation</text>
 <image width='9.07' height='82.20' x='423.95' y='243.49' preserveAspectRatio='none' xlink:href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAACACAYAAADK+QP0AAAAfklEQVQokX2LSRbDMAhDZcF9uu6le0LAXTShMcHZ6OlrwOf9mqQSpAhIIUhNt89OHHVy3416K981U1m/KdREBZFuiIDYt4lcCsgO+cducmYQBQMEPeYhFhN0T1eKn+CK5vfJg8NDa93DYxUHo8nKLprssovdtylsLcz9QPPAF9i6vxRx7m9MAAAAAElFTkSuQmCC'/>
 <polyline points='430.76,325.37 433.02,325.37 ' style='stroke-width: 0.38; stroke: #FFFFFF; stroke-linecap: butt;' />
