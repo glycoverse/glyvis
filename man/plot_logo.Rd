@@ -12,6 +12,7 @@ plot_logo(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -27,6 +28,7 @@ plot_logo(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -54,6 +56,10 @@ is \code{NULL}, UniProt.ws is used to fetch protein sequences automatically.}
 \code{\link[ggseqlogo:geom_logo]{ggseqlogo::geom_logo()}}, for example \code{list(method = "prob")}. An explicit
 \code{logo_args$col_scheme} takes precedence over \code{palette}.}
 
+\item{show_legend}{Show the residue colour key. By default, ggseqlogo's
+amino acid groups (Acidic, Basic, Hydrophobic, Neutral and Polar) use
+stable colours across panels.}
+
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 
 \item{width, height}{Plot-area dimensions in millimetres. \code{NULL} uses the
@@ -76,6 +82,7 @@ scale. Single-series plots use the first colour.}
 A \code{tidyplot} object, also inheriting from \code{ggplot}.
 }
 \description{
-Draw a logo plot for all glycosites.
+Draw a sequence logo from distinct site sequences. Position zero is the
+glycosite. Letter heights use information content (bits) by default.
 Positions with insufficient flanking amino acids will be padded with "X".
 }

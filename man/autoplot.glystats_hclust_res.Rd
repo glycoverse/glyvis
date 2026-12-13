@@ -24,7 +24,9 @@
 
 \item{rotate}{Display the dendrogram horizontally.}
 
-\item{labels}{Display leaf labels.}
+\item{labels}{Display leaf labels. The plot grows along the leaf axis
+up to 150 mm by default. Labels that still overlap are omitted. Increase
+\code{width} (or \code{height} for a horizontal tree) to fit more names.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 

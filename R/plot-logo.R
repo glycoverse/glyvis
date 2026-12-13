@@ -1,6 +1,7 @@
 #' Logo Plot
 #'
-#' Draw a logo plot for all glycosites.
+#' Draw a sequence logo from distinct site sequences. Position zero is the
+#' glycosite. Letter heights use information content (bits) by default.
 #' Positions with insufficient flanking amino acids will be padded with "X".
 #' @param x A [glyexp::GlycoproteomicSE()] object.
 #' @param n_aa The number of amino acids to the left and right of the glycosylation site.
@@ -13,6 +14,9 @@
 #' @param logo_args Named list of glyph options passed to
 #'   [ggseqlogo::geom_logo()], for example `list(method = "prob")`. An explicit
 #'   `logo_args$col_scheme` takes precedence over `palette`.
+#' @param show_legend Show the residue colour key. By default, ggseqlogo's
+#'   amino acid groups (Acidic, Basic, Hydrophobic, Neutral and Polar) use
+#'   stable colours across panels.
 #' @inheritParams glyvis_plot_options
 #'
 #' @returns A `tidyplot` object, also inheriting from `ggplot`.
@@ -24,6 +28,7 @@ plot_logo <- function(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -44,6 +49,7 @@ plot_logo.GlycoproteomicSE <- function(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -64,6 +70,7 @@ plot_logo.GlycoproteomicSE <- function(
     fontsize = fontsize,
     family = family,
     palette = palette,
+    show_legend = show_legend,
     logo_args = logo_args
   )
 }
@@ -85,10 +92,14 @@ plot_logo.GlycoproteomicSE <- function(
   fasta,
   tax_id,
   logo_args = list(),
+  show_legend = TRUE,
   palette = NULL,
+  width = NULL,
+  height = NULL,
   ...
 ) {
   rlang::check_installed("ggseqlogo")
+  checkmate::assert_flag(show_legend)
   checkmate::assert_integerish(n_aa, len = 1, lower = 0)
   checkmate::assert_string(fasta, null.ok = TRUE)
   checkmate::assert_integerish(tax_id, len = 1, lower = 1)
@@ -104,34 +115,94 @@ plot_logo.GlycoproteomicSE <- function(
 
   seq <- unique(.get_var_info(exp)$site_sequence)
   positions <- seq_len(nchar(seq[[1]]))
+  n <- length(positions)
+  relative <- positions - (n + 1) / 2
+  if (is.null(width)) {
+    width <- max(60, min(150, n * 5.7))
+  }
+  if (is.null(height)) {
+    height <- 38
+  }
   canvas <- data.frame(position = positions, height = 0)
-  p <- .glyvis_plot(canvas, "position", "height", ...)
+  p <- .glyvis_plot(
+    canvas,
+    "position",
+    "height",
+    width = width,
+    height = height,
+    ...
+  )
+  if (is.null(logo_args$seq_type) && is.null(logo_args$namespace)) {
+    logo_args$seq_type <- "aa"
+  }
+  if (is.null(logo_args$stack_width)) {
+    logo_args$stack_width <- 0.89
+  }
   logo <- suppressWarnings(
     rlang::exec(ggseqlogo::geom_logo, data = seq, !!!logo_args),
     classes = "lifecycle_warning_deprecated"
   )
-  # Apply the canvas palette to glyph groups unless a ggseqlogo scheme was requested.
+  p <- suppressMessages(p + logo)
+  group <- logo[[1]]$data$group
   if (is.null(logo_args$col_scheme)) {
-    glyphs <- logo[[1]]$data
-    glyph_plot <- .glyvis_plot(glyphs, "x", "y", "group", palette = palette)
-    logo <- c(logo, list(glyph_plot$scales$get_scales("fill")))
+    colours <- c(
+      Acidic = glyvis_colors[2],
+      Basic = glyvis_colors[1],
+      Hydrophobic = .glyvis_ink,
+      Neutral = glyvis_colors[4],
+      Polar = glyvis_colors[3]
+    )
+    if (!is.null(palette) || !all(group %in% names(colours) | is.na(group))) {
+      colours <- .glyvis_colours(group, palette)
+    }
+    p <- suppressMessages(
+      p +
+        scale_fill_manual(
+          name = NULL,
+          values = colours,
+          na.value = .glyvis_neutral
+        )
+    )
   }
-  p <- suppressMessages(tidyplots::add(p, logo))
+  if (show_legend) {
+    guide <- if (is.numeric(group)) {
+      guide_colourbar(direction = "horizontal")
+    } else {
+      keys <- .glyvis_keys(p, group, key_width = 3)
+      guide_legend(ncol = keys$ncol, theme = theme(legend.byrow = TRUE))
+    }
+    p <- p + guides(fill = guide)
+  }
+  probability <- !is.null(logo_args$method) &&
+    startsWith("probability", logo_args$method)
+  space <- if (is.na(width)) 70 else width
+  spacing <- p$theme$axis.text$size / .pt * if (n >= 21) 2.35 else 1.65
+  step <- max(1, ceiling(n * spacing / space))
+  ticks <- if (0 %in% relative) {
+    relative %% step == 0
+  } else {
+    positions %% step == 0
+  }
   suppressMessages(
     p +
       labs(
         x = "Position relative to glycosite",
-        y = if (identical(logo_args$method, "prob")) {
-          "Probability"
-        } else {
-          "Information (bits)"
-        }
+        y = if (probability) "Probability" else "Information (bits)"
       ) +
       scale_x_continuous(
-        breaks = positions,
-        labels = positions - (length(positions) + 1) / 2
+        limits = c(0.5, n + 0.5),
+        expand = expansion(add = 0.1),
+        breaks = positions[ticks],
+        labels = relative[ticks]
       ) +
-      theme(legend.position = "none")
+      scale_y_continuous(
+        limits = function(x) range(x, 0, if (probability) 1 else round(max(x))),
+        expand = expansion(mult = c(0, 0.035))
+      ) +
+      theme(
+        legend.position = if (show_legend) "bottom" else "none",
+        legend.key.size = unit(3, "mm")
+      )
   )
 }
 
