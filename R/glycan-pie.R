@@ -114,6 +114,7 @@
   gap = 0.08
 ) {
   df$name <- gsub(" / ", "\n", as.character(df$category), fixed = TRUE)
+  substr(df$name, 1, 1) <- toupper(substr(df$name, 1, 1))
   df$percent <- .pie_percent(df$proportion, digits)
   df$text <- paste(df$name, df$percent, sep = "\n")
   names_mm <- .glyvis_text_mm(df$name, fontsize, family)

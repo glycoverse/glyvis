@@ -64,6 +64,7 @@ theme_glyvis <- function(
         margin = margin(2, 0, 4, 0)
       ),
       legend.position = "bottom",
+      legend.background = element_blank(),
       legend.key = element_blank(),
       legend.key.size = unit(4, "mm"),
       legend.key.spacing.x = unit(2, "mm"),

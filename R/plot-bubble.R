@@ -213,6 +213,11 @@ plot_bubble <- function(
     height <- max(24, step * (length(labels) + 0.4))
   }
   names(labels) <- seq_along(labels)
+  # Reserve a physical radius at both ends for custom sizes and narrow panels.
+  panel_width <- if (is.null(width) || is.na(width)) 50 else width
+  diameter <- if (spec$fixed || !any(size_known)) 2 else max_size
+  edge <- min(0.4, (diameter / 2 + 0.3) / panel_width)
+  padding <- pmax(c(0.065, 0.085), edge / (1 - 2 * edge))
   p <- .glyvis_plot(
     plot_data,
     "score",
@@ -227,7 +232,7 @@ plot_bubble <- function(
   ) |>
     tidyplots::adjust_y_axis(labels = labels, drop = FALSE) |>
     tidyplots::adjust_x_axis(
-      padding = c(0.065, 0.085),
+      padding = padding,
       breaks = if (any(p_available)) ggplot2::waiver() else NULL
     )
 
