@@ -111,7 +111,11 @@
           shape = .data[[group]],
           colour = stage(
             .data[[group]],
-            after_scale = scales::col_mix(.data$colour, "white", 0.8)
+            after_scale = ifelse(
+              .data$shape == 4,
+              .glyvis_muted,
+              scales::col_mix(.data$colour, "white", 0.8)
+            )
           )
         ),
         size = point_size,

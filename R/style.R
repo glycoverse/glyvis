@@ -233,6 +233,10 @@ glyvis_colors <- c(
       if (is.na(text) || nchar(text) <= width) {
         return(text)
       }
+      if (grepl("\n", text, fixed = TRUE)) {
+        pieces <- strsplit(text, "\n", fixed = TRUE)[[1L]]
+        return(paste(.glyvis_wrap(pieces, width), collapse = "\n"))
+      }
       lines <- character()
       # Prefer word boundaries, complete monosaccharides and site delimiters.
       while (nchar(text) > width) {

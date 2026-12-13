@@ -95,3 +95,28 @@ test_that("component plots retain model order with no summarization", {
   expect_equal(b$layout$panel_params[[1]]$x$get_labels(), df$component)
   expect_true(any(grepl("%", b$layout$panel_params[[1]]$y$get_labels())))
 })
+
+test_that("dense AUC plots show all estimates and allow explicit interval control", {
+  auc <- seq(0.1, 0.9, length.out = 80)
+  tab <- data.frame(
+    variable = paste0("v", seq_along(auc)),
+    auc = auc,
+    auc_ci_low = auc - .1,
+    auc_ci_high = auc + .1
+  )
+  fit <- structure(
+    list(tidy_result = list(auc = tab)),
+    class = "glystats_roc_res"
+  )
+  for (draw in list(plot_roc, ggplot2::autoplot)) {
+    p <- draw(fit, type = "dotplot")
+    expect_null(p$labels$caption)
+    expect_no_warning(built <- ggplot2::ggplot_build(p))
+    expect_length(built$data, 2)
+    expect_equal(built$data[[2]]$y, auc)
+    ci <- draw(fit, type = "dotplot", show_ci = TRUE)
+    expect_equal(ggplot2::layer_data(ci, 2)$ymin, tab$auc_ci_low)
+    roomy <- draw(fit, type = "dotplot", height = 240)
+    expect_equal(ggplot2::layer_data(roomy, 2)$ymax, tab$auc_ci_high)
+  }
+})

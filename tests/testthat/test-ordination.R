@@ -75,3 +75,20 @@ test_that("biplot annotations for both datasets share one repulsion layer", {
   p <- plot_pca(fit, type = "variables", palette = "purple")
   expect_equal(unique(ggplot2::layer_data(p)$colour), "purple")
 })
+
+test_that("missing sample groups use a visible symbol on white", {
+  df <- data.frame(
+    x = 1:3,
+    y = 3:1,
+    group = factor(c("A", NA, "B")),
+    id = letters[1:3]
+  )
+  p <- .glyvis_scatter(df, "x", "y", "group", "id")
+  built <- ggplot2::ggplot_build(p)
+  expect_equal(built$data[[1]]$shape[2], 4)
+  expect_equal(built$data[[1]]$colour[2], .glyvis_muted)
+  expect_true(
+    "Missing" %in% built$plot$scales$get_scales("colour")$get_labels()
+  )
+  expect_no_warning(ggplot2::ggplotGrob(p))
+})

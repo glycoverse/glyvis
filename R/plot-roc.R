@@ -16,7 +16,9 @@
 #' @param show_auc Include the supplied area under the curve in each curve's
 #'   legend label. Defaults to `TRUE`.
 #' @param show_ci Draw 95% confidence intervals on dot plots where both
-#'   `auc_ci_low` and `auc_ci_high` are available. Defaults to `TRUE`.
+#'   `auc_ci_low` and `auc_ci_high` are available. `NULL` draws intervals
+#'   when there is at least 3 mm per variable. `TRUE` always draws supplied
+#'   intervals and `FALSE` hides them. All estimates remain visible.
 #' @param top_n Number of variables to retain when `type = "dotplot"`. `NULL`
 #'   retains all variables; a positive integer selects the largest AUC values.
 #'   Does not affect ROC curves.
@@ -31,7 +33,7 @@ plot_roc <- function(
   auc_cutoff = 0.5,
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -53,7 +55,7 @@ plot_roc.glystats_roc_res <- function(
   auc_cutoff = 0.5,
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -90,7 +92,7 @@ plot_roc.SummarizedExperiment <- function(
   stats_args = list(),
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -139,10 +141,10 @@ plot_roc.SummarizedExperiment <- function(
   ...,
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE
+  show_ci = NULL
 ) {
   checkmate::assert_flag(show_auc)
-  checkmate::assert_flag(show_ci)
+  checkmate::assert_flag(show_ci, null.ok = TRUE)
   checkmate::assert_choice(type, c("dotplot", "roc"))
   checkmate::assert_number(auc_cutoff, lower = 0, upper = 1)
   switch(
@@ -200,8 +202,9 @@ plot_roc.SummarizedExperiment <- function(
   df <- roc_res$tidy_result$coords
   auc <- roc_res$tidy_result$auc
   df$false_positive_rate <- 1 - df$specificity
+  beside <- nrow(auc) > 5L
   if (is.null(width)) {
-    width <- 66
+    width <- if (beside) 75 else 66
   }
   if (is.null(height)) {
     height <- width
@@ -218,7 +221,15 @@ plot_roc.SummarizedExperiment <- function(
   labels <- as.character(auc[[id]])
   if (show_auc) {
     ok <- is.finite(auc$auc)
-    labels[ok] <- sprintf("%s  (AUC %.3f)", labels[ok], auc$auc[ok])
+    values <- sprintf("(AUC %.3f)", auc$auc[ok])
+    # Keep the AUC and its number together under long glycan identifiers.
+    space <- if (is.na(width)) 65 else width
+    available <- max(
+      8,
+      floor((space - 6) / (p$theme$legend.text$size / .pt * 0.57))
+    )
+    split <- nchar(labels[ok]) + nchar(values) + 2 > available
+    labels[ok] <- paste0(labels[ok], if (any(split)) "\n" else "  ", values)
   }
   names(labels) <- auc[[id]]
   p <- .glyvis_legend(p, df[[id]], key_width = 9, labels = labels)
@@ -254,5 +265,10 @@ plot_roc.SummarizedExperiment <- function(
     geom_abline(linetype = "42", colour = "#788796", linewidth = 0.27) +
     .glyvis_equal(p) +
     labs(x = "1 - specificity", y = "Sensitivity") +
-    theme(legend.key.width = unit(9, "mm"), panel.grid.major = .glyvis_grid())
+    theme(
+      legend.position = if (beside) "right" else "bottom",
+      legend.key.width = unit(9, "mm"),
+      legend.key.spacing.y = unit(1, "mm"),
+      panel.grid.major = .glyvis_grid()
+    )
 }

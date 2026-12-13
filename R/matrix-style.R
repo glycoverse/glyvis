@@ -64,7 +64,7 @@
         limits = limits,
         na.value = na_col,
         guide = guide_colourbar(
-          display = "rectangles",
+          display = "raster",
           nbin = 128,
           order = 1,
           theme = theme(

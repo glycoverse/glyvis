@@ -166,10 +166,13 @@
   for (name in c("colour", "fill")) {
     scale <- p$scales$get_scales(name)
     scale$na.translate <- FALSE
-    scale$labels <- function(x) sprintf("%s (%d)", display[x], counts[x])
   }
-  p <- p +
-    guides(colour = guide_legend(nrow = 1), fill = guide_legend(nrow = 1))
+  visible <- names(counts)[counts > 0]
+  labels <- stats::setNames(
+    sprintf("%s (%d)", display[visible], counts[visible]),
+    visible
+  )
+  p <- .glyvis_legend(p, df$status, key_width = 2.5, labels = labels)
   x_axis <- p$scales$get_scales("x")
   x_axis$limits <- function(x) {
     bound <- max(abs(x), na.rm = TRUE)

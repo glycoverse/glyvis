@@ -11,7 +11,7 @@
   auc_cutoff = 0.5,
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -38,7 +38,9 @@ Does not affect ROC curves.}
 legend label. Defaults to \code{TRUE}.}
 
 \item{show_ci}{Draw 95\% confidence intervals on dot plots where both
-\code{auc_ci_low} and \code{auc_ci_high} are available. Defaults to \code{TRUE}.}
+\code{auc_ci_low} and \code{auc_ci_high} are available. \code{NULL} draws intervals
+when there is at least 3 mm per variable. \code{TRUE} always draws supplied
+intervals and \code{FALSE} hides them. All estimates remain visible.}
 
 \item{title}{Optional plot title. Defaults to \code{NULL}.}
 

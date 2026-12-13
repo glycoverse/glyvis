@@ -19,7 +19,7 @@ autoplot.glystats_roc_res <- function(
   auc_cutoff = 0.5,
   top_n = NULL,
   show_auc = TRUE,
-  show_ci = TRUE,
+  show_ci = NULL,
   title = NULL,
   width = NULL,
   height = NULL,

@@ -32,6 +32,7 @@
   dense <- n * line_mm > room
   axis <- p$scales$get_scales("x")
   if (dense) {
+    axis$expand <- expansion(add = max(0.6, n / room * 0.9))
     ranks <- unique(c(1, pretty(c(1, n), n = 5)))
     ranks <- ranks[ranks >= 1 & ranks <= n]
     axis$breaks <- levels[n + 1 - ranks]
@@ -86,6 +87,13 @@
   if (is.finite(cutoff)) {
     p <- p + .glyvis_hline(cutoff)
   }
+  height <- p$tidyplot$height
+  if (is.na(height)) {
+    height <- 85
+  }
+  if (is.null(show_ci)) {
+    show_ci <- 3 * nrow(df) <= height
+  }
   if (show_ci && all(c("auc_ci_low", "auc_ci_high") %in% names(df))) {
     ok <- is.finite(df$auc_ci_low) & is.finite(df$auc_ci_high)
     if (any(ok)) {
@@ -94,14 +102,16 @@
           data = p$data[ok, , drop = FALSE],
           aes(ymin = .data$auc_ci_low, ymax = .data$auc_ci_high),
           width = 0.3,
-          linewidth = 0.35,
+          linewidth = min(0.35, max(0.12, 0.35 * height / nrow(df))),
           show.legend = FALSE
         ) +
         labs(caption = "Whiskers show 95% confidence intervals.")
     }
   }
   size <- if (nrow(df) > 40) max(0.6, 10 / sqrt(nrow(df))) else 2.3
-  p + geom_point(shape = 21, size = size, stroke = 0.2)
+  p +
+    geom_point(shape = 21, size = size, stroke = 0.2) +
+    guides(colour = guide_legend(override.aes = list(size = 2.3)))
 }
 
 .glyvis_hline <- function(y) {
