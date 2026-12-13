@@ -1,9 +1,3 @@
-# Shared tidyplots canvas. Named palettes can be reused across plots and subsets.
-glyvis_colors <- as.character(tidyplots::colors_discrete_friendly)
-glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
-  c(2L, 6L, 10L)
-]
-
 .glyvis_plot <- function(
   df,
   x,
@@ -18,7 +12,8 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
   ...
 ) {
   rlang::check_dots_empty()
-  checkmate::assert_number(fontsize, lower = 1)
+  style <- theme_glyvis(fontsize, family)
+  colours <- .glyvis_colours(if (!is.null(group)) df[[group]], palette)
   if (is.null(group)) {
     p <- tidyplots::tidyplot(
       df,
@@ -37,21 +32,17 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
       height = height
     )
   }
-  p <- tidyplots::adjust_font(p, fontsize = fontsize, family = family)
+  # A complete theme resets tidyplots' panel dimensions. Restore them after
+  # applying the theme so adjust_size() and save_plot() still work as usual.
+  p <- tidyplots::adjust_size(p + style)
   p <- tidyplots::adjust_colors(
     p,
-    palette,
-    downsample = if (is.null(palette)) "evenly" else "first",
+    colours,
+    downsample = "first",
     labels = identity
   )
-  p +
-    labs(title = title, color = NULL, fill = NULL) +
-    theme(
-      legend.position = "bottom",
-      plot.title = element_text(face = "bold"),
-      strip.text = element_text(face = "bold"),
-      plot.margin = margin(8, 10, 8, 8)
-    )
+  p <- p + labs(title = title, colour = NULL, fill = NULL)
+  .glyvis_legend(p, if (!is.null(group)) df[[group]])
 }
 
 .glyvis_labels <- function(p, column, label) {
@@ -208,11 +199,7 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
   )
   df$status <- factor(df$status, levels = c("Down", "Unchanged", "Up"))
   if (is.null(palette)) {
-    palette <- c(
-      Down = glyvis_colors[1],
-      Unchanged = "#B8BEC5",
-      Up = glyvis_colors[length(glyvis_colors)]
-    )
+    palette <- .glyvis_signed(levels(df$status))
   }
   p <- .glyvis_scatter(
     df,
@@ -270,15 +257,4 @@ glyvis_diverging_colors <- as.character(tidyplots::colors_diverging_BuRd)[
       orientation = "y",
       width = 0.2
     ))
-}
-
-.glyvis_wrap <- function(x, width = 24) {
-  vapply(
-    x,
-    function(text) {
-      starts <- seq.int(1L, max(1L, nchar(text)), by = width)
-      paste(substring(text, starts, starts + width - 1L), collapse = "\n")
-    },
-    character(1)
-  )
 }

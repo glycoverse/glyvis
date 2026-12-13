@@ -113,7 +113,7 @@ plot_corrplot.SummarizedExperiment <- function(
   ...
 ) {
   if (is.null(palette)) {
-    palette <- glyvis_diverging_colors
+    palette <- glyvis_palette(type = "diverging")
   }
   checkmate::assert_choice(triangle, c("lower", "upper", "full"))
   checkmate::assert_flag(label)

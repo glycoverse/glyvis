@@ -112,7 +112,7 @@ plot_top10_bar <- function(
 ) {
   # Both headings are displayed even if one ranking is empty.
   if (is.null(palette)) {
-    palette <- glyvis_colors[c(1L, length(glyvis_colors))]
+    palette <- glyvis_palette(2)
   }
   if (is.null(names(palette))) {
     palette <- stats::setNames(rep_len(palette, 2L), levels(df$side))

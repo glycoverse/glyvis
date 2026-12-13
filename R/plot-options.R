@@ -1,4 +1,4 @@
-#' Customize glyvis plots with tidyplots
+#' Customize and export glyvis plots
 #'
 #' All `plot_*()` functions and statistical `autoplot()` methods return a
 #' `tidyplot`, which also inherits from `ggplot`. Continue styling with
@@ -17,17 +17,22 @@
 #' @param family Font family. Defaults to `"sans"`.
 #' @param palette Color vector. A named vector maps group names to fixed colors
 #'   across plots and subsets; unnamed palettes follow factor order. `NULL`
-#'   uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-#'   near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots use grey
-#'   for points that do not meet both cutoffs. Other plots use
-#'   the tidyplots defaults for discrete and continuous values.
+#'   uses [glyvis_palette()]. Groups with the same factor levels keep their
+#'   colours even when a level is absent. Blue and vermilion encode negative
+#'   and positive effects. Standardized heatmaps and correlations use a
+#'   zero-centred diverging scale. Unstandardized heatmaps use a sequential
+#'   scale. Single-series plots use the first colour.
 #'
 #' @details
+#' All plots use [theme_glyvis()]. Add `ggplot2::theme()` to change an
+#' individual property, such as the legend position. Use `theme_glyvis()`
+#' and `glyvis_palette()` in related ggplot2 panels.
+#'
 #' Plot-specific controls are explicit named arguments of the corresponding
 #' plotting functions and their `autoplot()` methods. See [plot_pca()],
 #' [plot_plsda()], [plot_oplsda()], [plot_tsne()], [plot_umap()],
 #' [plot_volcano()], [plot_roc()], [plot_boxplot()], [plot_heatmap()],
-#' [plot_corrplot()], and [plot_logo()] for defaults and details.
+#' [plot_corrplot()], [plot_bubble()], and [plot_logo()] for defaults and details.
 #' Glycan summaries document their controls in [plot_n_core_pie()],
 #' [plot_n_type_pie()], [plot_n_branch_pie()], [plot_n_branch_bar()],
 #' [plot_fuc_sia_pie()], [plot_o_type_pie()], [plot_isomers_per_comp()],

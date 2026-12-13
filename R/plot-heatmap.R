@@ -117,10 +117,12 @@ plot_heatmap.SummarizedExperiment <- function(
   ...,
   log_transform = NULL
 ) {
-  if (is.null(palette)) {
-    palette <- glyvis_diverging_colors
-  }
   checkmate::assert_choice(scale, c("row", "column", "none"))
+  if (is.null(palette)) {
+    palette <- glyvis_palette(
+      type = if (scale == "none") "sequential" else "diverging"
+    )
+  }
   checkmate::assert_flag(row_cluster_tree)
   checkmate::assert_flag(col_cluster_tree)
   checkmate::assert_flag(show_rownames)

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-options.R
 \name{glyvis_plot_options}
 \alias{glyvis_plot_options}
-\title{Customize glyvis plots with tidyplots}
+\title{Customize and export glyvis plots}
 \arguments{
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
@@ -18,10 +18,11 @@ These are not export-page dimensions.}
 
 \item{palette}{Color vector. A named vector maps group names to fixed colors
 across plots and subsets; unnamed palettes follow factor order. \code{NULL}
-uses tidyplots palettes. Heatmaps and correlation plots use the blue,
-near-white, and red anchors of \code{colors_diverging_BuRd}. Volcano plots use grey
-for points that do not meet both cutoffs. Other plots use
-the tidyplots defaults for discrete and continuous values.}
+uses \code{\link[=glyvis_palette]{glyvis_palette()}}. Groups with the same factor levels keep their
+colours even when a level is absent. Blue and vermilion encode negative
+and positive effects. Standardized heatmaps and correlations use a
+zero-centred diverging scale. Unstandardized heatmaps use a sequential
+scale. Single-series plots use the first colour.}
 }
 \description{
 All \verb{plot_*()} functions and statistical \code{autoplot()} methods return a
@@ -33,11 +34,15 @@ or use ordinary ggplot2 layers. No global theme or options are changed.
 All plotting controls follow \code{...} in public function signatures. Supply
 their full argument names; only the input object is positional.
 
+All plots use \code{\link[=theme_glyvis]{theme_glyvis()}}. Add \code{ggplot2::theme()} to change an
+individual property, such as the legend position. Use \code{theme_glyvis()}
+and \code{glyvis_palette()} in related ggplot2 panels.
+
 Plot-specific controls are explicit named arguments of the corresponding
 plotting functions and their \code{autoplot()} methods. See \code{\link[=plot_pca]{plot_pca()}},
 \code{\link[=plot_plsda]{plot_plsda()}}, \code{\link[=plot_oplsda]{plot_oplsda()}}, \code{\link[=plot_tsne]{plot_tsne()}}, \code{\link[=plot_umap]{plot_umap()}},
 \code{\link[=plot_volcano]{plot_volcano()}}, \code{\link[=plot_roc]{plot_roc()}}, \code{\link[=plot_boxplot]{plot_boxplot()}}, \code{\link[=plot_heatmap]{plot_heatmap()}},
-\code{\link[=plot_corrplot]{plot_corrplot()}}, and \code{\link[=plot_logo]{plot_logo()}} for defaults and details.
+\code{\link[=plot_corrplot]{plot_corrplot()}}, \code{\link[=plot_bubble]{plot_bubble()}}, and \code{\link[=plot_logo]{plot_logo()}} for defaults and details.
 Glycan summaries document their controls in \code{\link[=plot_n_core_pie]{plot_n_core_pie()}},
 \code{\link[=plot_n_type_pie]{plot_n_type_pie()}}, \code{\link[=plot_n_branch_pie]{plot_n_branch_pie()}}, \code{\link[=plot_n_branch_bar]{plot_n_branch_bar()}},
 \code{\link[=plot_fuc_sia_pie]{plot_fuc_sia_pie()}}, \code{\link[=plot_o_type_pie]{plot_o_type_pie()}}, \code{\link[=plot_isomers_per_comp]{plot_isomers_per_comp()}},
