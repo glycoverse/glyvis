@@ -105,6 +105,42 @@
   ]
 }
 
+# Reserve the middle of the volcano only if all requested labels will fit
+# above the unselected points. Neither the observations nor the cutoffs move.
+.glyvis_volcano_column <- function(p, data, cutoffs) {
+  selected <- !is.na(data$label) & nzchar(data$label)
+  width <- p$tidyplot$width
+  height <- p$tidyplot$height
+  if (
+    !any(selected) ||
+      is.na(width) ||
+      is.na(height) ||
+      any(!is.finite(data$x) | !is.finite(data$y)) ||
+      any(abs(data$x[selected]) <= cutoffs[1] | data$y[selected] <= cutoffs[2])
+  ) {
+    return(NULL)
+  }
+  # The symmetric x axis includes 15% expansion on each side.
+  space <- width * cutoffs[1] / (1.3 * max(abs(data$x))) - 2
+  size <- p$theme$axis.text$size
+  chars <- floor(space / (0.56 * size / .pt))
+  if (chars < 9) {
+    return(NULL)
+  }
+  labels <- .glyvis_wrap(data$label, chars)
+  extent <- .glyvis_text_mm(labels[selected], size, p$theme$text$family)
+  floor_y <- max(cutoffs[2], data$y[abs(data$x) <= cutoffs[1]])
+  top <- max(data$y)
+  available <- height * (1.16 * top - floor_y) / (1.20 * top)
+  if (
+    max(extent["width", ]) <= space &&
+      min(data$y[selected]) > floor_y &&
+      sum(extent["height", ] + 2.5) < available
+  ) {
+    labels
+  }
+}
+
 .glyvis_volcano <- function(
   df,
   p_col,
@@ -154,7 +190,7 @@
     "status",
     shapes = FALSE,
     label_col = id_col,
-    label = label,
+    label = FALSE,
     point_size = point_size,
     alpha = alpha,
     palette = palette,
@@ -174,6 +210,10 @@
   )
   p <- .glyvis_legend(p, df$status, key_width = 2.5, labels = labels)
   x_axis <- p$scales$get_scales("x")
+  annotated <- !identical(label, FALSE)
+  if (annotated) {
+    x_axis$expand <- expansion(mult = 0.15)
+  }
   x_axis$limits <- function(x) {
     bound <- max(abs(x), na.rm = TRUE)
     if (!is.finite(bound) || bound == 0) {
@@ -183,7 +223,7 @@
   }
   y_axis <- p$scales$get_scales("y")
   y_axis$limits <- function(y) range(0, y, finite = TRUE)
-  y_axis$expand <- expansion(mult = c(0.04, 0.08))
+  y_axis$expand <- expansion(mult = c(0.04, if (annotated) 0.16 else 0.08))
   p <- p +
     geom_vline(
       xintercept = unique(c(-log2fc_cutoff, log2fc_cutoff)),
@@ -193,6 +233,14 @@
     )
   if (p_cutoff > 0) {
     p <- p + .glyvis_hline(-log10(p_cutoff))
+  }
+  if (annotated) {
+    p <- .glyvis_labels(
+      p,
+      .glyvis_label_data(df, log2fc_col, values$score, id_col),
+      label,
+      cutoffs = c(log2fc_cutoff, -log10(p_cutoff))
+    )
   }
   p +
     labs(

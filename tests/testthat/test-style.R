@@ -68,4 +68,5 @@ test_that("legends wrap identifiers without changing data or splitting short tok
     c("Hex(5)\nHexNAc(4)", NA)
   )
   expect_equal(.glyvis_wrap("ABC", 1), "A\nB\nC")
+  expect_equal(.glyvis_wrap("Hex(5)HexNAc(4)", 14), "Hex(5)\nHexNAc(4)")
 })

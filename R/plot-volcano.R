@@ -35,7 +35,10 @@
 #'   Can also be "p_val" (raw p-values without multiple testing correction).
 #' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
 #'   or a character vector to label only specific IDs. Other points remain
-#'   visible. Crowded labels can be omitted by ggrepel.
+#'   visible. When the selected hits leave room between the fold-change
+#'   guides, their labels use that space with leaders to the points.
+#'   Otherwise labels are placed locally. Crowded labels can be omitted
+#'   by ggrepel.
 #' @param point_size,alpha Point size and opacity.
 #' @inheritParams glyvis_plot_options
 #'

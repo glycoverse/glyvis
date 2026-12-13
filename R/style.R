@@ -243,7 +243,7 @@ glyvis_colors <- c(
         chunk <- substr(text, 1L, width)
         ends <- gregexpr("[ )/_-]", chunk)[[1L]]
         split <- max(ends)
-        if (split < width / 2) {
+        if (split < width / 2 && !endsWith(substr(chunk, 1, split), ")")) {
           split <- width
         }
         lines <- c(lines, trimws(substr(text, 1, split)))

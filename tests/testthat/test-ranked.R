@@ -120,3 +120,36 @@ test_that("dense AUC plots show all estimates and allow explicit interval contro
     expect_equal(ggplot2::layer_data(roomy, 2)$ymax, tab$auc_ci_high)
   }
 })
+
+test_that("volcano labels can use the space between fold-change thresholds", {
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  ids <- c("Hex(6)HexNAc(5)dHex(1)NeuAc(3)", "Hex(3)HexNAc(4)dHex(1)", "G")
+  tbl <- data.frame(
+    variable = ids,
+    log2fc = c(1.25, -1, .1),
+    p_adj = c(1e-8, 1e-6, .4)
+  )
+  fit <- structure(list(tidy_result = tbl), class = "glystats_ttest_res")
+  p <- plot_volcano(
+    fit,
+    label = ids[1:2],
+    log2fc_cutoff = 0.5,
+    width = 90,
+    height = 70
+  )
+  layers <- ggplot2::ggplot_build(p)$data
+  expect_equal(layers[[1]]$x, tbl$log2fc)
+  expect_equal(layers[[2]]$xintercept, c(-.5, .5))
+  expect_equal(layers[[4]]$x, c(0, 0, .1))
+  expect_true(grepl("\n", layers[[4]]$label[1]))
+  expect_equal(gsub("\n", "", layers[[4]]$label), c(ids[1:2], ""))
+  expect_equal(p$data$variable, ids)
+  # A point in the middle or no room between the guides needs local labels.
+  for (q in list(
+    plot_volcano(fit, label = ids),
+    plot_volcano(fit, label = ids[1:2], log2fc_cutoff = 0)
+  )) {
+    expect_no_warning(ggplot2::ggplotGrob(q))
+    expect_equal(ggplot2::layer_data(q, 4)$x, tbl$log2fc)
+  }
+})

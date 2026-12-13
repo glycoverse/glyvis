@@ -33,7 +33,7 @@
   data.frame(x = df[[x]], y = df[[y]], label = as.character(df[[id]]))
 }
 
-.glyvis_labels <- function(p, data, label) {
+.glyvis_labels <- function(p, data, label, cutoffs = NULL) {
   if (identical(label, FALSE)) {
     return(p)
   }
@@ -45,16 +45,47 @@
   } else {
     checkmate::assert_flag(label)
   }
+  size <- p$theme$axis.text$size
+  width <- p$tidyplot$width
+  if (is.na(width)) {
+    width <- 65
+  }
+  # Use a common label column when significant hits leave clear space
+  # between the two fold-change guides. Otherwise repel locally.
+  column <- if (!is.null(cutoffs)) {
+    .glyvis_volcano_column(p, data, cutoffs)
+  }
+  if (is.null(column)) {
+    data$label <- .glyvis_wrap(data$label, max(10, floor(width * .pt / size)))
+  } else {
+    data$label <- column
+  }
+  geom <- if (!is.null(cutoffs) && is.null(column)) {
+    function(...) {
+      ggrepel::geom_label_repel(
+        ...,
+        fill = "white",
+        label.size = 0,
+        label.padding = unit(0.35, "mm"),
+        label.r = unit(0, "mm")
+      )
+    }
+  } else {
+    ggrepel::geom_text_repel
+  }
   p +
-    ggrepel::geom_text_repel(
+    geom(
       data = data,
       aes(x = .data$x, y = .data$y, label = .data$label),
       inherit.aes = FALSE,
       show.legend = FALSE,
       colour = .glyvis_ink,
       family = p$theme$text$family,
-      size = p$theme$axis.text$size / .pt,
-      segment.colour = .glyvis_neutral,
+      size = size / .pt,
+      lineheight = 0.95,
+      direction = if (is.null(column)) "both" else "y",
+      nudge_x = if (is.null(column)) 0 else ifelse(nzchar(column), -data$x, 0),
+      segment.colour = if (is.null(column)) .glyvis_neutral else .glyvis_muted,
       segment.size = 0.23,
       box.padding = 0.3,
       point.padding = 0.25,
