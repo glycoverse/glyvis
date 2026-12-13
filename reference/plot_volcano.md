@@ -148,7 +148,13 @@ plot_volcano(
 
 - label:
 
-  Whether to label variables. Defaults to `FALSE`.
+  Use `TRUE` to label points, `FALSE` (default) for no labels, or a
+  character vector to label only specific IDs. Other points remain
+  visible. When the selected hits leave room between the fold-change
+  guides, their labels use that space with leaders to the points.
+  Otherwise labels are placed locally. Crowded labels can be omitted by
+  ggrepel. For 2 to 12 labels, long IDs may be numbered in the panel
+  with a key in the caption. The original IDs are preserved in the data.
 
 - point_size, alpha:
 
@@ -156,13 +162,14 @@ plot_volcano(
 
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -174,12 +181,14 @@ plot_volcano(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 - test:
 
@@ -203,6 +212,14 @@ plot_volcano(
 ## Value
 
 A `tidyplot` object, also inheriting from `ggplot`.
+
+## Details
+
+The legend counts points in each class. "Other" includes all measured
+points that miss either cutoff (stored as `"Unchanged"` in
+`data$status`). A reported zero p-value is plotted one unit above the
+largest finite negative log p-value or threshold, with the position
+noted in the caption. The input p-values are unchanged.
 
 ## Fold-change availability
 

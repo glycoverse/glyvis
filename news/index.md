@@ -1,15 +1,66 @@
 # Changelog
 
+## glyvis 0.11.0
+
+### Plot styling and layout
+
+- All `plot_*()` and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods use a shared theme, stable group colours and plot sizes that
+  adapt to the data. Use
+  [`theme_glyvis()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md)
+  and
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md)
+  to match companion ggplot2 panels. (#40)
+- [`plot_boxplot()`](https://glycoverse.github.io/glyvis/reference/plot_boxplot.md)
+  places observations beside the boxes with reproducible jitter. Use
+  `point_position = "overlay"` to draw them over the boxes. (#40)
+- Ranked plots use rank ticks when names would overlap. Plots show zero
+  p-values at a defined position. (#40)
+
+### Plot options and annotations
+
+- Glycan pies use `layout` and `digits` to position annotations and
+  format percentages. Glycan bar plots support direct value labels with
+  `label`. (#40)
+- [`plot_bubble()`](https://glycoverse.github.io/glyvis/reference/plot_bubble.md)
+  separates effect direction from magnitude and adds `alpha` and
+  `max_size`. (#40)
+- [`plot_heatmap()`](https://glycoverse.github.io/glyvis/reference/plot_heatmap.md)
+  can display a sample annotation strip with `annotation_col` and
+  `annotation_palette`. It shares raster and missing-value controls with
+  [`plot_corrplot()`](https://glycoverse.github.io/glyvis/reference/plot_corrplot.md),
+  which also supports `show_names` and contrasting cell labels. (#40)
+- [`plot_logo()`](https://glycoverse.github.io/glyvis/reference/plot_logo.md)
+  uses a residue colour key that can be hidden with
+  `show_legend = FALSE`. (#40)
+- [`plot_pca()`](https://glycoverse.github.io/glyvis/reference/plot_pca.md),
+  [`plot_plsda()`](https://glycoverse.github.io/glyvis/reference/plot_plsda.md),
+  [`plot_oplsda()`](https://glycoverse.github.io/glyvis/reference/plot_oplsda.md),
+  [`plot_umap()`](https://glycoverse.github.io/glyvis/reference/plot_umap.md),
+  [`plot_tsne()`](https://glycoverse.github.io/glyvis/reference/plot_tsne.md)
+  and
+  [`plot_volcano()`](https://glycoverse.github.io/glyvis/reference/plot_volcano.md)
+  accept selected IDs in `label`. Long labels can use a numbered key.
+  PCA, t-SNE and UMAP preserve equal distances along both axes. (#40)
+- [`plot_roc()`](https://glycoverse.github.io/glyvis/reference/plot_roc.md)
+  adds AUC values to curve legends and can show supplied 95% confidence
+  intervals on dot plots. Use `show_auc` and `show_ci` to control them.
+  (#40)
+- [`plot_top10_bar()`](https://glycoverse.github.io/glyvis/reference/plot_top10_bar.md)
+  aligns both rankings on a shared scale. (#40)
+- [`plot_volcano()`](https://glycoverse.github.io/glyvis/reference/plot_volcano.md)
+  counts points by threshold status. (#40)
+
 ## glyvis 0.10.0
 
 ### Breaking changes
 
 - Plotting functions and `fortify()` no longer accept
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  objects. Use a `SummarizedExperiment` for abundance plots and the
-  corresponding `GlycomicSE` or `GlycoproteomicSE` class for
-  glycan-specific plots. Read axis IDs from `.sample` and `.variable` in
-  fortified data. (#38)
+  `glyexp::experiment()` objects. Use a `SummarizedExperiment` for
+  abundance plots and the corresponding `GlycomicSE` or
+  `GlycoproteomicSE` class for glycan-specific plots. Read axis IDs from
+  `.sample` and `.variable` in fortified data. (#38)
 
 ### New features
 
@@ -290,8 +341,7 @@
 ## glyvis 0.4.0
 
 We redesign most `plot_xxx()` functions to make them more flexible.
-Previously, these functions only accepts a
-[`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+Previously, these functions only accepts a `glyexp::experiment()`
 object. Now, they also accept corresponding `glystats` results, to be
 more intuitive and convenient.
 
@@ -303,22 +353,18 @@ functions and plotting functions.
 
 - Add
   [`plot_oplsda()`](https://glycoverse.github.io/glyvis/reference/plot_oplsda.md)
-  to plot OPLS-DA plot from
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  or
+  to plot OPLS-DA plot from `glyexp::experiment()` or
   [`glystats::gly_oplsda()`](https://glycoverse.github.io/glystats/reference/gly_oplsda.html)
   results.
 - Add
   [`plot_plsda()`](https://glycoverse.github.io/glyvis/reference/plot_plsda.md)
-  to plot PLS-DA plot from
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  or
+  to plot PLS-DA plot from `glyexp::experiment()` or
   [`glystats::gly_plsda()`](https://glycoverse.github.io/glystats/reference/gly_plsda.html)
   results.
 - Add `plot_enrich()` to plot dotplot, barplot, or network plot from
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  or `glystats` enrichment functions (`glystats::gly_enrich_go()`,
-  `glystats::gly_enrich_kegg()`, `glystats::gly_enrich_reactome()`).
+  `glyexp::experiment()` or `glystats` enrichment functions
+  (`glystats::gly_enrich_go()`, `glystats::gly_enrich_kegg()`,
+  `glystats::gly_enrich_reactome()`).
 - [`plot_corrplot()`](https://glycoverse.github.io/glyvis/reference/plot_corrplot.md)
   now supports
   [`glystats::gly_cor()`](https://glycoverse.github.io/glystats/reference/gly_cor.html)

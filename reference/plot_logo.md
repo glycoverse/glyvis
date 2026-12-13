@@ -1,7 +1,9 @@
 # Logo Plot
 
-Draw a logo plot for all glycosites. Positions with insufficient
-flanking amino acids will be padded with "X".
+Draw a sequence logo from distinct site sequences. Position zero is the
+glycosite. Letter heights use information content (bits) by default.
+Positions with insufficient flanking amino acids will be padded with
+"X".
 
 ## Usage
 
@@ -13,6 +15,7 @@ plot_logo(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -29,6 +32,7 @@ plot_logo(
   fasta = NULL,
   tax_id = 9606L,
   logo_args = list(),
+  show_legend = TRUE,
   title = NULL,
   width = NULL,
   height = NULL,
@@ -75,15 +79,22 @@ plot_logo(
   for example `list(method = "prob")`. An explicit
   `logo_args$col_scheme` takes precedence over `palette`.
 
+- show_legend:
+
+  Show the residue colour key. By default, ggseqlogo's amino acid groups
+  (Acidic, Basic, Hydrophobic, Neutral and Polar) use stable colours
+  across panels.
+
 - title:
 
-  Optional plot title. Defaults to `NULL`.
+  Optional plot title. Long strings wrap to fit the plot width.
 
 - width, height:
 
-  Plot-area dimensions in millimetres. `NULL` uses the tidyplots
-  defaults (50 by 50 mm); `NA` fills the available graphics device.
-  These are not export-page dimensions.
+  Plot-area dimensions in millimetres, per panel for faceted boxplots.
+  `NULL` selects a size for the plot type and data density. Use `NA` to
+  fit the available device. Allow extra page space for axes, captions
+  and legends.
 
 - fontsize:
 
@@ -95,12 +106,14 @@ plot_logo(
 
 - palette:
 
-  Color vector. A named vector maps group names to fixed colors across
-  plots and subsets; unnamed palettes follow factor order. `NULL` uses
-  tidyplots palettes. Heatmaps and correlation plots use the blue,
-  near-white, and red anchors of `colors_diverging_BuRd`. Volcano plots
-  use grey for points that do not meet both cutoffs. Other plots use the
-  tidyplots defaults for discrete and continuous values.
+  A named colour vector maps groups to fixed colours across plots and
+  subsets. Unnamed palettes follow factor order. `NULL` uses
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md).
+  Groups with the same factor levels keep their colours even when a
+  level is absent. Blue and vermilion encode negative and positive
+  effects. Standardized heatmaps and correlations use a zero-centred
+  diverging scale. Unstandardized heatmaps use a sequential scale.
+  Single-series plots use the first colour.
 
 ## Value
 

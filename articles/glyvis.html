@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glyvis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,147 +57,194 @@
 
     
     
-<blockquote>
-<p>“The simple graph has brought more information to the data analyst’s
-mind than any other device.” — John Tukey</p>
-</blockquote>
-<p>Data visualization isn’t just another step in your analysis
-pipeline—it’s where insights come alive. As visual creatures, we process
-charts and graphs far more intuitively than walls of numbers and text.
-<code>glyvis</code> brings this visual power to the
-<code>glycoverse</code>, offering lightning-fast and effortless
-visualization for your glycomics data. Built as the perfect companion to
-<code>glystats</code>, it transforms complex statistical results into
-clear, compelling visuals.</p>
+<p>A set of figures is easier to compare when a colour always refers to
+the same group. This example follows twelve samples from a
+glycoproteomics experiment through a PCA, a set of boxplots and a
+clustered heatmap. The sample names come from the experiment, and the
+group colours are set once.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://glycoverse.github.io/glyvis/">glyvis</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://glycoverse.github.io/glyexp/" class="external-link">glyexp</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: replacing previous import 'S4Arrays::makeNindexFromArrayViewport' by</span></span>
 <span><span class="co">#&gt; 'DelayedArray::makeNindexFromArrayViewport' when loading 'SummarizedExperiment'</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://glycoverse.github.io/glyclean/" class="external-link">glyclean</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'glyclean'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:stats':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     aggregate</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://glycoverse.github.io/glystats/" class="external-link">glystats</a></span><span class="op">)</span></span></code></pre></div>
-<p>Let’s dive in with some real data to see <code>glyvis</code> in
-action. We’ll work with the <code>real_experiment</code> dataset bundled
-with <code>glyexp</code>— a compelling real-world N-glycoproteomics
-study featuring 12 patients across four distinct liver conditions:
-healthy controls (H), hepatitis (M), cirrhosis (Y), and hepatocellular
-carcinoma (C), with 3 samples representing each condition. To get our
-data analysis-ready, we’ll use <code><a href="https://glycoverse.github.io/glyclean/reference/auto_clean.html" class="external-link">glyclean::auto_clean()</a></code> for
-streamlined preprocessing.</p>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://glycoverse.github.io/glystats/" class="external-link">glystats</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glyclean/reference/auto_clean.html" class="external-link">auto_clean</a></span><span class="op">(</span><span class="va">real_experiment</span><span class="op">)</span></span>
+<span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">$</span><span class="va">group</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">group</span><span class="op">)</span></span>
+<span><span class="co">#&gt; group</span></span>
+<span><span class="co">#&gt; H M Y C </span></span>
+<span><span class="co">#&gt; 3 3 3 3</span></span>
+<span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="../reference/theme_glyvis.html">glyvis_palette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nlevels.html" class="external-link">nlevels</a></span><span class="op">(</span><span class="va">group</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">group</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="label-samples-without-dropping-observations">Label samples without dropping observations<a class="anchor" aria-label="anchor" href="#label-samples-without-dropping-observations"></a>
+</h2>
+<p><code>plot_pca(x)</code> runs a PCA. To draw several views of the
+same fit, run <code><a href="https://glycoverse.github.io/glystats/reference/gly_pca.html" class="external-link">gly_pca()</a></code> once and pass the result to
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> or <code><a href="../reference/plot_pca.html">plot_pca()</a></code>. Both return a
+<code>tidyplot</code> that accepts ggplot2 layers. With a small number
+of groups, shapes reinforce the colours. Both score axes use the same
+physical distance per unit.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glyclean/reference/auto_clean.html" class="external-link">auto_clean</a></span><span class="op">(</span><span class="va">real_experiment</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Removing variables with too many missing values</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Applying preset <span style="color: #0000BB;">"discovery"</span>...</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Total removed: <span style="color: #0000BB;">24</span> (<span style="color: #0000BB;">0.56</span>%) variables.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Variable removal completed.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Normalizing data</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Normalization method: `normalize_median()`</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reason: default for <span style="color: #0000BB;">"glycoproteomics"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Normalization completed.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Imputing missing values</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Imputation method: `impute_min_prob()`</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reason: default for <span style="color: #0000BB;">"glycoproteomics"</span> with n_samples &lt; 30.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Imputation completed.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Aggregating data</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Aggregation completed.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Normalizing data again</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Normalization method: `normalize_median()`</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reason: default for <span style="color: #0000BB;">"glycoproteomics"</span>.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Normalization completed.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── <span style="font-weight: bold;">Correcting batch effects</span> ──</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Batch column <span style="color: #00BB00;">batch</span> not found in sample_info. Skipping batch correction.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Batch correction completed.</span></span></code></pre></div>
-<div class="section level2">
-<h2 id="the-dual-nature-of-glyvis">The Dual Nature of <code>glyvis</code><a class="anchor" aria-label="anchor" href="#the-dual-nature-of-glyvis"></a>
-</h2>
-<p>Think of <code>glyvis</code> as a versatile artist with two distinct
-painting styles:</p>
-<ul>
-<li>
-<strong><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code></strong> — The intelligent assistant
-that automatically crafts suitable plots from your <code>glystats</code>
-results</li>
-<li>
-<strong><code>plot_xxx()</code></strong> — The precision toolkit for
-creating specific visualizations exactly as you envision them</li>
-</ul>
-<p>Let’s see this in action. To create a PCA plot, we can take the
-direct route with <code><a href="../reference/plot_pca.html">plot_pca()</a></code> on our <code>exp</code>
-data:</p>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glystats/reference/gly_pca.html" class="external-link">gly_pca</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  palette <span class="op">=</span> <span class="va">colours</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">65</span>, height <span class="op">=</span> <span class="fl">55</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">scores</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/scores-1.png" class="r-plt" alt="Sample scores with three selected IDs and the four groups in the experiment." width="720" style="display: block; margin: auto;"></p>
+<p>A character vector in <code>label</code> selects which names to draw.
+The other points remain in the panel. Use <code>label = TRUE</code> for
+all names on small plots. Repulsion may omit crowded text. When several
+long names compete for space, glyvis can put numbered labels in the
+panel and a key in the caption. Keep that key if you add a caption of
+your own.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_pca.html">plot_pca</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span></span></code></pre></div>
-<p><img src="glyvis_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="384"></p>
-<p>Alternatively, we can take the analytical pathway: first conducting
-PCA analysis with <code><a href="https://glycoverse.github.io/glystats/reference/gly_pca.html" class="external-link">glystats::gly_pca()</a></code>, then letting
-<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> work its magic on the statistical results.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_pca.html">plot_pca</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>, type <span class="op">=</span> <span class="st">"variables"</span>, top_n <span class="op">=</span> <span class="fl">5</span>, label <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">90</span>, height <span class="op">=</span> <span class="fl">74</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/loadings-1.png" class="r-plt" alt="The five largest loading vectors with the full glycopeptide identifiers in a key." width="900" style="display: block; margin: auto;"></p>
+<p>Here <code>top_n</code> selects the five largest squared loading
+norms on the displayed axes. A biplot uses <code>type = "biplot"</code>
+and gives all arrows the same scale factor, printed below the figure. It
+leaves the scores and variance explained unchanged.</p>
+</div>
+<div class="section level2">
+<h2 id="show-the-observations-and-the-summary">Show the observations and the summary<a class="anchor" aria-label="anchor" href="#show-the-observations-and-the-summary"></a>
+</h2>
+<p><code><a href="../reference/plot_boxplot.html">plot_boxplot()</a></code> draws medians and quartiles with 1.5-IQR
+whiskers. Horizontal jitter separates observations and is reproducible.
+<code>point_position = "beside"</code> keeps the median visible. Choose
+<code>"overlay"</code> to place the points over their boxes.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pca_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glystats/reference/gly_pca.html" class="external-link">gly_pca</a></span><span class="op">(</span><span class="va">exp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">pca_res</span><span class="op">)</span></span></code></pre></div>
-<p><img src="glyvis_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="384"></p>
-<p>While the first approach gets you there quickly, the second pathway
-unlocks a world of possibilities with your results. You gain access to
-the underlying statistical objects for advanced analyses, and can craft
-custom <code>ggplot2</code> masterpieces tailored for publications.</p>
-<p>The beauty of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> lies in its versatility—it
-speaks fluent <code>glystats</code> across nearly every analysis type.
-Explore <a href="https://glycoverse.github.io/glyvis/reference/index.html">the
-complete reference</a> to discover the full spectrum of
-<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> capabilities and specialized
-<code>plot_xxx()</code> functions.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_boxplot.html">plot_boxplot</a></span><span class="op">(</span></span>
+<span>  <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span>, palette <span class="op">=</span> <span class="va">colours</span>,</span>
+<span>  point_position <span class="op">=</span> <span class="st">"beside"</span>, scales <span class="op">=</span> <span class="st">"fixed"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/boxes-1.png" class="r-plt" alt="The first four glycopeptides on a common abundance scale, in experiment order." width="936" style="display: block; margin: auto;"></p>
+<p>Fixed axes let readers compare absolute values across panels. The
+default <code>scales = "free_y"</code> gives each variable its own
+range. Check the y-axis labels when comparing figures. The default
+transformation for a raw assay is <code>log2(x + 1e-6)</code>. Logged
+assays retain their recorded scale. See
+<code><a href="../reference/glyvis_abundance_scale.html">?glyvis_abundance_scale</a></code> for the metadata conventions.</p>
 </div>
 <div class="section level2">
-<h2 id="consistent-graphics-with-tidyplots">Consistent graphics with tidyplots<a class="anchor" aria-label="anchor" href="#consistent-graphics-with-tidyplots"></a>
+<h2 id="read-the-column-order-from-the-sample-strip">Read the column order from the sample strip<a class="anchor" aria-label="anchor" href="#read-the-column-order-from-the-sample-strip"></a>
 </h2>
-<p>All entry points return a <code>tidyplot</code> that can be modified
-with tidyplots pipes or ggplot2 layers. White backgrounds, modest line
-widths, and a common font size keep emphasis on the observations. No
-global plotting options are changed.</p>
+<p>The sample strip uses the same named colours as the scores and
+boxplots. Cell colours represent row Z scores. Blue and vermilion
+represent values below and above the row mean, respectively.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_pca.html">plot_pca</a></span><span class="op">(</span><span class="va">exp</span>, title <span class="op">=</span> <span class="st">"PCA"</span>, fontsize <span class="op">=</span> <span class="fl">9</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyplots</span><span class="fu">::</span><span class="fu"><a href="https://jbengler.github.io/tidyplots/reference/adjust_legend_title.html" class="external-link">adjust_legend_title</a></span><span class="op">(</span><span class="st">"Group"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="glyvis_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="700"></p>
-<p>Use <code>label = TRUE</code> to identify individual points and a
-named <code>palette</code> to preserve group colors across subsets.
-Boxplots show individual observations over quartile boxes;
-<code>scales = "fixed"</code> makes their axes comparable across facets.
-Heatmaps keep their clustering order but use a tidyplots heatmap without
-an embedded dendrogram. Use the hierarchical-clustering
-<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method when the tree itself is the question.</p>
-<p>Export with explicit physical dimensions using
-<code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> or <code><a href="https://jbengler.github.io/tidyplots/reference/save_plot.html" class="external-link">tidyplots::save_plot()</a></code>.
-Inspect the result at that size, particularly for long glycopeptide
-identifiers and large numbers of categories. Choose a meaningful subset
-explicitly with <code>top_n</code> for ranked plots or loadings when
-appropriate. See <code><a href="../reference/glyvis_plot_options.html">?glyvis_plot_options</a></code> for common options,
-plot-specific controls, and migration from the former plotting
-backends.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_heatmap.html">plot_heatmap</a></span><span class="op">(</span></span>
+<span>  <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="op">]</span>, show_rownames <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  annotation_col <span class="op">=</span> <span class="st">"group"</span>, annotation_palette <span class="op">=</span> <span class="va">colours</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/heatmap-1.png" class="r-plt" alt="An eight-row clustered heatmap with a four-group sample strip." width="1044" style="display: block; margin: auto;"></p>
+<p>The strip follows filtering and clustering. Set
+<code>col_cluster_tree = FALSE</code> to hide the tree but keep its
+order, or <code>cluster_cols = FALSE</code> to keep the original sample
+order. Clustering uses transformed values before optional
+standardisation. Use <code>scale = "none"</code> to show the abundance
+values on a sequential scale.</p>
+<p><code><a href="../reference/plot_corrplot.html">plot_corrplot()</a></code> uses a fixed range from -1 to 1 and
+chooses light or dark text for each cell. Both matrix functions switch
+to raster cells above 10,000 displayed cells. Set
+<code>raster = FALSE</code> for vector tiles. Text and tree lines are
+separate elements in either case.</p>
 </div>
 <div class="section level2">
-<h2 id="statistical-result-identifiers">Statistical result identifiers<a class="anchor" aria-label="anchor" href="#statistical-result-identifiers"></a>
+<h2 id="compare-fitted-statistics">Compare fitted statistics<a class="anchor" aria-label="anchor" href="#compare-fitted-statistics"></a>
 </h2>
-<p>Plots recognize the identity columns declared by
-<code>glystats</code> results in <code>identifiers$columns</code>. New
-SE results use <code>.variable</code> and <code>.sample</code>;
-annotations named <code>variable</code> or <code>sample</code> remain
-ordinary metadata, including when selected with <code>group_col</code>.
-Results saved with the earlier schema remain supported.</p>
+<p>For a two-group demonstration, take the H and C samples from the
+second experiment. The following plots use the fitted statistics
+supplied by glystats. A selected example or an in-sample ROC curve does
+not establish performance in new samples.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glyclean/reference/auto_clean.html" class="external-link">auto_clean</a></span><span class="op">(</span><span class="va">real_experiment2</span><span class="op">)</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">group</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"C"</span><span class="op">)</span></span>
+<span><span class="va">two</span> <span class="op">&lt;-</span> <span class="va">y</span><span class="op">[</span>, <span class="va">keep</span><span class="op">]</span></span>
+<span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">two</span><span class="op">)</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">two</span><span class="op">)</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glystats/reference/gly_limma.html" class="external-link">gly_limma</a></span><span class="op">(</span><span class="va">two</span><span class="op">)</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">tidy_result</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">.variable</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">p_adj</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/plot_volcano.html">plot_volcano</a></span><span class="op">(</span></span>
+<span>  <span class="va">comparison</span>, label <span class="op">=</span> <span class="va">selected</span>, log2fc_cutoff <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">90</span>, height <span class="op">=</span> <span class="fl">70</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/contrasts-1.png" class="r-plt" alt="A volcano plot with selected glycan composition labels and counts in the legend." width="936" style="display: block; margin: auto;"></p>
+<p>The counts in the legend describe the plotted observations. The
+middle group includes points that miss either threshold. A reported zero
+p-value is placed one unit above the largest finite score or cutoff and
+explained in the caption. Use <code>plot_bubble(comparison)</code> to
+compare effect magnitudes by area and signs by colour. Its default
+selection is the ten smallest available adjusted p-values.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">roc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://glycoverse.github.io/glystats/reference/gly_roc.html" class="external-link">gly_roc</a></span><span class="op">(</span><span class="va">two</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">roc</span>, type <span class="op">=</span> <span class="st">"dotplot"</span>, show_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/roc-1.png" class="r-plt" alt="Four ROC AUC estimates and their supplied 95 percent confidence intervals." width="810" style="display: block; margin: auto;"></p>
+<p><code>plot_roc(roc)</code> draws the curves. The dot plot can
+accommodate a longer list. Intervals come from the fit. By default they
+are drawn when each estimate has at least 3 mm of vertical space. On
+crowded ranking plots, tick marks show ranks. Increase
+<code>height</code> to fit the names, or request a subset with
+<code>top_n</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="label-glycan-summaries">Label glycan summaries<a class="anchor" aria-label="anchor" href="#label-glycan-summaries"></a>
+</h2>
+<p>Use the raw experiment for pooled abundance weights. The composition
+example below counts a fucosylated category from deoxyhexose and a
+sialylated category from NeuAc or NeuGc. It cannot resolve the location
+of a fucose.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_fuc_sia_pie.html">plot_fuc_sia_pie</a></span><span class="op">(</span><span class="va">real_experiment2</span>, layout <span class="op">=</span> <span class="st">"auto"</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="glyvis_files/figure-html/composition-1.png" class="r-plt" alt="Pooled composition counts split into four fucosylation and sialylation categories." width="720" style="display: block; margin: auto;"></p>
+<p>Glycan pies can use radial labels or a key with aligned percentages.
+The automatic layout uses a key for small shares, a single category or
+more than four categories. Use <code>layout = "key"</code> to match a
+series of panels. In <code><a href="../reference/plot_n_core_pie.html">plot_n_branch_bar()</a></code>, a glycan can
+contribute to several branch motifs. In <code><a href="../reference/plot_top10_bar.html">plot_top10_bar()</a></code>,
+the rankings on either side share an axis and are computed
+independently.</p>
+</div>
+<div class="section level2">
+<h2 id="finish-and-export">Finish and export<a class="anchor" aria-label="anchor" href="#finish-and-export"></a>
+</h2>
+<p>Create related ggplot2 panels with <code><a href="../reference/theme_glyvis.html">theme_glyvis()</a></code> and
+<code><a href="../reference/theme_glyvis.html">glyvis_palette()</a></code>. For a single change to an existing
+figure, add a ggplot2 component or use a tidyplots adjustment.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="va">scores</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span>
+<span><span class="fu">tidyplots</span><span class="fu">::</span><span class="fu"><a href="https://jbengler.github.io/tidyplots/reference/save_plot.html" class="external-link">save_plot</a></span><span class="op">(</span><span class="va">scores</span>, <span class="st">"scores.pdf"</span>, view_plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></span><span class="op">(</span></span>
+<span>  <span class="st">"scores.tiff"</span>, plot <span class="op">=</span> <span class="va">scores</span>, width <span class="op">=</span> <span class="fl">89</span>, height <span class="op">=</span> <span class="fl">85</span>,</span>
+<span>  units <span class="op">=</span> <span class="st">"mm"</span>, dpi <span class="op">=</span> <span class="fl">600</span>, bg <span class="op">=</span> <span class="st">"white"</span>, compression <span class="op">=</span> <span class="st">"lzw"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Set the panel <code>width</code> and <code>height</code> in
+millimetres when creating a figure. For boxplots these refer to each
+facet. The file also needs room for scales, titles and keys.
+<code>save_plot()</code> can measure a fixed-size plot automatically.
+<code>ggsave()</code> uses the full page size. Inspect the exported
+labels at the intended print size and check the target journal’s
+requirements.</p>
+</div>
+<div class="section level2">
+<h2 id="about-identifiers">About identifiers<a class="anchor" aria-label="anchor" href="#about-identifiers"></a>
+</h2>
+<p>Plots read the identity columns in <code>identifiers$columns</code>
+from glystats results. New results use <code>.sample</code> and
+<code>.variable</code> for axis IDs. Columns named <code>sample</code>
+and <code>variable</code> remain available as metadata, including for
+<code>group_col</code>. Results saved with the earlier schema remain
+supported.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

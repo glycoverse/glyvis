@@ -80,7 +80,10 @@
 
 ## Customization
 
+- [`theme_glyvis()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md)
+  [`glyvis_palette()`](https://glycoverse.github.io/glyvis/reference/theme_glyvis.md)
+  : The glyvis theme and colour palettes
 - [`glyvis_plot_options`](https://glycoverse.github.io/glyvis/reference/glyvis_plot_options.md)
-  : Customize glyvis plots with tidyplots
+  : Customize and export glyvis plots
 - [`glyvis_abundance_scale`](https://glycoverse.github.io/glyvis/reference/glyvis_abundance_scale.md)
   : Abundance scales in boxplots and heatmaps
