@@ -283,7 +283,6 @@
 <text x='436.48' y='348.55' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='15.42px' lengthAdjust='spacingAndGlyphs'>1.00</text>
 <text x='373.38' y='361.37' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='41.52px' lengthAdjust='spacingAndGlyphs'>ROC AUC</text>
 <text transform='translate(279.96,266.62) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='53.03px' lengthAdjust='spacingAndGlyphs'>Variable rank</text>
-<rect x='317.29' y='368.91' width='112.17' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='322.96' cy='374.57' r='2.60' style='stroke-width: 0.28; stroke: #A7B3BE; fill: #A7B3BE;' />
 <circle cx='388.49' cy='374.57' r='2.60' style='stroke-width: 0.28; stroke: #3068A1; fill: #3068A1;' />
 <text x='333.11' y='377.30' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='44.03px' lengthAdjust='spacingAndGlyphs'>Not selected</text>

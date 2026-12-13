@@ -99,3 +99,12 @@ test_that("matrix text contrasts with mapped colours, including replacement scal
   expect_s3_class(p$theme$axis.text.y, "element_blank")
   expect_no_message(ggplot2::ggplotGrob(p))
 })
+
+test_that("the heatmap key and sample strip are visually distinct", {
+  skip_on_ci()
+  skip_on_cran()
+  vdiffr::expect_doppelganger(
+    "Clustered heatmap with sample groups",
+    plot_heatmap(toy_se(), annotation_col = "group", show_rownames = TRUE)
+  )
+})

@@ -334,3 +334,30 @@ test_that("bubble controls preserve area and use a single direction guide", {
     "max_size"
   )
 })
+
+test_that("large bubbles at both limits clear the sides of a narrow panel", {
+  df <- tibble::tibble(
+    variable = c("A", "B"),
+    effect_size = c(-3, 3),
+    p_adj = c(.001, 1)
+  )
+  p <- plot_bubble(bubble_fixture("ttest", df), width = 36, max_size = 12)
+  b <- ggplot2::ggplot_build(p)
+  panel <- b$layout$panel_params[[1]]
+  room <- abs(panel$x.range - range(b$data[[1]]$x)) / diff(panel$x.range) * 36
+  expect_true(all(room >= 6))
+})
+
+test_that("bubble size, effect sign and unavailable effects have separate keys", {
+  skip_on_ci()
+  skip_on_cran()
+  data <- tibble::tibble(
+    variable = paste("Feature", 1:5),
+    effect_size = c(-1.5, 0, NA, 0.5, 2),
+    p_adj = c(.0003, .13, .02, .05, .001)
+  )
+  vdiffr::expect_doppelganger(
+    "Signed effects and missing values",
+    plot_bubble(bubble_fixture("ttest", data))
+  )
+})

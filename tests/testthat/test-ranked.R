@@ -166,3 +166,29 @@ test_that("an identifier key can share a volcano caption with a zero P note", {
   }
   expect_equal(ggplot2::layer_data(p, 4)$label, c("1", "2"))
 })
+
+test_that("volcano leaders and full identifiers clear the guides", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  tab <- tibble::tibble(
+    variable = c(
+      "Hex(6)HexNAc(5)dHex(1)NeuAc(3)",
+      "Hex(3)HexNAc(4)dHex(1)",
+      letters[1:6]
+    ),
+    log2fc = c(1.2, -1.1, -.65, -.42, -.12, .13, .45, .76),
+    p_adj = 10^-c(8, 6, 2, .78, .25, .5, 1, 2.8)
+  )
+  fit <- structure(list(tidy_result = tab), class = "glystats_ttest_res")
+  vdiffr::expect_doppelganger(
+    "Selected volcano labels",
+    plot_volcano(
+      fit,
+      log2fc_cutoff = 0.5,
+      label = tab$variable[1:2],
+      width = 90,
+      height = 70
+    )
+  )
+})

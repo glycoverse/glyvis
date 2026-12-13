@@ -72,7 +72,6 @@
 <text x='368.39' y='340.76' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='34.03px' lengthAdjust='spacingAndGlyphs'>adjusted</text>
 <text x='402.42' y='340.76' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='2.25px' lengthAdjust='spacingAndGlyphs'> </text>
 <text x='404.67' y='340.76' style='font-size: 9.00px; font-style: italic; fill: #232F3C; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>P</text>
-<rect x='344.85' y='350.16' width='59.85' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='350.52' cy='355.83' r='2.60' style='stroke-width: 0.28; stroke: #A7B3BE; fill: #A7B3BE;' />
 <text x='360.67' y='358.56' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='44.03px' lengthAdjust='spacingAndGlyphs'>Not selected</text>
 </g>

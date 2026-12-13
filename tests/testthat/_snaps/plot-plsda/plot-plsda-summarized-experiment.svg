@@ -70,7 +70,6 @@
 <text x='438.84' y='348.55' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='4.41px' lengthAdjust='spacingAndGlyphs'>3</text>
 <text x='371.85' y='361.37' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='94.07px' lengthAdjust='spacingAndGlyphs'>Predictive component 1</text>
 <text transform='translate(281.48,266.62) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='94.07px' lengthAdjust='spacingAndGlyphs'>Predictive component 2</text>
-<rect x='332.94' y='368.91' width='77.82' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='338.61' cy='374.57' r='2.35' style='stroke-width: 0.43; stroke: #D6E1EC; stroke-opacity: 0.80; fill: #3068A1; fill-opacity: 0.80;' />
 <polygon points='376.84,370.93 380.00,376.40 373.68,376.40 ' style='stroke-width: 0.43; stroke: #F5DED7; stroke-opacity: 0.80; fill: #CF5C39; fill-opacity: 0.80;' />
 <text x='348.76' y='377.30' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='16.74px' lengthAdjust='spacingAndGlyphs'>case</text>

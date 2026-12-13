@@ -62,7 +62,6 @@
 <text x='426.89' y='348.55' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='15.42px' lengthAdjust='spacingAndGlyphs'>0.00</text>
 <text x='375.15' y='361.37' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='78.55px' lengthAdjust='spacingAndGlyphs'>Predictive loading 1</text>
 <text transform='translate(278.18,266.62) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='75.04px' lengthAdjust='spacingAndGlyphs'>Correlation with p1</text>
-<rect x='330.96' y='368.91' width='88.39' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='336.63' cy='374.57' r='2.35' style='stroke-width: 0.43; stroke: #3068A1; stroke-opacity: 0.80; fill: #3068A1; fill-opacity: 0.80;' />
 <circle cx='389.38' cy='374.57' r='2.35' style='stroke-width: 0.43; stroke: #A7B3BE; stroke-opacity: 0.80; fill: #A7B3BE; fill-opacity: 0.80;' />
 <text x='346.78' y='377.30' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='31.26px' lengthAdjust='spacingAndGlyphs'>Negative</text>

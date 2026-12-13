@@ -322,7 +322,6 @@
 <text transform='translate(188.26,274.04) rotate(-90)' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='34.03px' lengthAdjust='spacingAndGlyphs'>adjusted</text>
 <text transform='translate(188.26,240.01) rotate(-90)' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='2.25px' lengthAdjust='spacingAndGlyphs'> </text>
 <text transform='translate(188.26,237.76) rotate(-90)' style='font-size: 9.00px; font-style: italic; fill: #232F3C; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>P</text>
-<rect x='225.75' y='372.14' width='104.23' height='24.38' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='231.42' cy='377.81' r='1.81' style='stroke-width: 0.43; stroke: #3068A1; stroke-opacity: 0.70; fill: #3068A1; fill-opacity: 0.70;' />
 <circle cx='231.42' cy='390.84' r='1.81' style='stroke-width: 0.43; stroke: #A7B3BE; stroke-opacity: 0.70; fill: #A7B3BE; fill-opacity: 0.70;' />
 <circle cx='293.41' cy='377.81' r='1.81' style='stroke-width: 0.43; stroke: #CF5C39; stroke-opacity: 0.70; fill: #CF5C39; fill-opacity: 0.70;' />
@@ -592,7 +591,6 @@
 <text transform='translate(369.20,274.04) rotate(-90)' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='34.03px' lengthAdjust='spacingAndGlyphs'>adjusted</text>
 <text transform='translate(369.20,240.01) rotate(-90)' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='2.25px' lengthAdjust='spacingAndGlyphs'> </text>
 <text transform='translate(369.20,237.76) rotate(-90)' style='font-size: 9.00px; font-style: italic; fill: #232F3C; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>P</text>
-<rect x='437.24' y='378.66' width='56.32' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='442.91' cy='384.33' r='1.81' style='stroke-width: 0.43; stroke: #A7B3BE; stroke-opacity: 0.70; fill: #A7B3BE; fill-opacity: 0.70;' />
 <text x='453.06' y='387.05' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='40.50px' lengthAdjust='spacingAndGlyphs'>Other (221)</text>
 <text x='181.74' y='182.59' style='font-size: 13.20px; font-family: sans;' textLength='196.67px' lengthAdjust='spacingAndGlyphs'>plot_volcano_limma_res_contrast</text>

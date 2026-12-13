@@ -194,3 +194,13 @@ test_that("mirrored labels share a symmetric scale and clear their cartoons", {
   expect_length(hidden$layers, 4)
   expect_s3_class(ggplot2::ggplotGrob(p), "gtable")
 })
+
+test_that("unequal glycan rankings use a common labelled axis", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  vdiffr::expect_doppelganger(
+    "Mirrored glycan rankings",
+    plot_top10_bar(top10_fixture(), width = 110, height = 56)
+  )
+})

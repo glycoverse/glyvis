@@ -68,7 +68,6 @@
 <text x='444.45' y='348.55' text-anchor='middle' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='8.81px' lengthAdjust='spacingAndGlyphs'>20</text>
 <text x='374.05' y='361.37' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='51.53px' lengthAdjust='spacingAndGlyphs'>PC1 (39.9%)</text>
 <text transform='translate(279.28,266.62) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='51.53px' lengthAdjust='spacingAndGlyphs'>PC2 (18.2%)</text>
-<rect x='344.79' y='368.91' width='58.53' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='350.46' cy='374.57' r='2.35' style='stroke-width: 0.43; stroke: #D6E1EC; stroke-opacity: 0.80; fill: #3068A1; fill-opacity: 0.80;' />
 <text x='360.61' y='377.30' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='42.71px' lengthAdjust='spacingAndGlyphs'>SameGroup</text>
 </g>

@@ -291,3 +291,14 @@ test_that("crowded branch pie labels support more than four categories", {
     ))
   }
 })
+
+test_that("branch bars keep structures, values and categories aligned", {
+  skip_on_ci()
+  skip_on_cran()
+  withr::local_pdf(file = tempfile(fileext = ".pdf"))
+  x <- n_plot_fixture(n_plot_structures()[c("hybrid", "mixed", "complex")])
+  vdiffr::expect_doppelganger(
+    "Branch cartoons and counts",
+    plot_n_branch_bar(x)
+  )
+})

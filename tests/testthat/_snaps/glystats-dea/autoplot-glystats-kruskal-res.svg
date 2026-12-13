@@ -285,7 +285,6 @@
 <text x='401.02' y='360.60' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='2.25px' lengthAdjust='spacingAndGlyphs'> </text>
 <text x='403.27' y='360.60' style='font-size: 9.00px; font-style: italic; fill: #232F3C; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>P</text>
 <text transform='translate(279.96,265.52) rotate(-90)' text-anchor='middle' style='font-size: 9.00px; fill: #232F3C; font-family: sans;' textLength='53.03px' lengthAdjust='spacingAndGlyphs'>Variable rank</text>
-<rect x='343.45' y='370.00' width='59.85' height='11.34' style='stroke-width: 0.87; stroke: none; fill: #FFFFFF;' />
 <circle cx='349.12' cy='375.67' r='2.60' style='stroke-width: 0.28; stroke: #A7B3BE; fill: #A7B3BE;' />
 <text x='359.27' y='378.40' style='font-size: 7.92px; fill: #232F3C; font-family: sans;' textLength='44.03px' lengthAdjust='spacingAndGlyphs'>Not selected</text>
 </g>
