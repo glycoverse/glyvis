@@ -19,8 +19,9 @@
 #'   In this case, you can specify the column name in the sample information tibble
 #'   to be used for coloring.
 #'   If not provided, this function will try "group".
-#' @param label Whether to label samples in scores plots or variables in loadings
-#'   plots. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. Crowded labels can be omitted by ggrepel.
 #' @param add_ellipse Whether to add group ellipses to scores plots.
 #' @param point_size,alpha Point size and opacity for scores plots.
 #' @param top_n Number of variables to retain in loadings or VIP plots. `NULL`

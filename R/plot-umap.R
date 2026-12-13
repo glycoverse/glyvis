@@ -126,7 +126,7 @@ plot_umap.SummarizedExperiment <- function(
 
   df <- umap_res$tidy_result
   df$group <- groups
-  .glyvis_scatter(
+  p <- .glyvis_scatter(
     df,
     "umap1",
     "umap2",
@@ -134,4 +134,5 @@ plot_umap.SummarizedExperiment <- function(
     label_col = .result_id_column(umap_res, "sample"),
     ...
   )
+  p + labs(x = "UMAP 1", y = "UMAP 2") + .glyvis_equal(p)
 }

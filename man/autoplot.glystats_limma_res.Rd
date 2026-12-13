@@ -38,7 +38,9 @@ When there is only one contrast (two-group comparison), it can be NULL (default)
 \item{p_col}{The column name for p-value. Defaults to "p_adj".
 Can also be "p_val" (raw p-values without multiple testing correction).}
 
-\item{label}{Whether to label variables. Defaults to \code{FALSE}.}
+\item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
+or a character vector to label only specific IDs. Other points remain
+visible. Crowded labels can be omitted by ggrepel.}
 
 \item{point_size, alpha}{Point size and opacity.}
 

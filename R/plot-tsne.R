@@ -9,7 +9,9 @@
 #'   then the result is plotted.
 #'
 #' @param x An object to be plotted.
-#' @param label Whether to label samples. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. Crowded labels can be omitted by ggrepel.
 #' @param add_ellipse Whether to add group ellipses. Requires sample groups.
 #' @param point_size,alpha Point size and opacity.
 #' @inheritParams glyvis_plot_options
@@ -128,7 +130,7 @@ plot_tsne.SummarizedExperiment <- function(
 
   df <- tsne_res$tidy_result
   df$group <- groups
-  .glyvis_scatter(
+  p <- .glyvis_scatter(
     df,
     "tsne1",
     "tsne2",
@@ -136,4 +138,5 @@ plot_tsne.SummarizedExperiment <- function(
     label_col = .result_id_column(tsne_res, "sample"),
     ...
   )
+  p + labs(x = "t-SNE 1", y = "t-SNE 2") + .glyvis_equal(p)
 }

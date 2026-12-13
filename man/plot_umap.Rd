@@ -64,7 +64,9 @@ plot_umap(
 
 \item{...}{Must be empty. Supply plotting controls by their full argument names.}
 
-\item{label}{Whether to label samples. Defaults to \code{FALSE}.}
+\item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
+or a character vector to label only specific IDs. Other points remain
+visible. Crowded labels can be omitted by ggrepel.}
 
 \item{add_ellipse}{Whether to add group ellipses. Requires sample groups.}
 

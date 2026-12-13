@@ -45,19 +45,6 @@
   .glyvis_legend(p, if (!is.null(group)) df[[group]])
 }
 
-.glyvis_labels <- function(p, column, label) {
-  checkmate::assert_flag(label)
-  if (!label || is.null(column)) {
-    return(p)
-  }
-  tidyplots::add_data_labels_repel(
-    p,
-    label = !!rlang::sym(column),
-    fontsize = 8,
-    max.overlaps = 20
-  )
-}
-
 .glyvis_boxplot <- function(df, x, value, group = NULL, points = TRUE, ...) {
   checkmate::assert_flag(points)
   p <- .glyvis_plot(df, x, value, group, ...) |>
@@ -77,32 +64,6 @@
   p + theme(legend.position = "none")
 }
 
-.glyvis_scatter <- function(
-  df,
-  x,
-  y,
-  group = NULL,
-  label_col = NULL,
-  label = FALSE,
-  add_ellipse = FALSE,
-  point_size = 2,
-  alpha = 0.8,
-  ...
-) {
-  if (!is.null(group) && !group %in% names(df)) {
-    group <- NULL
-  }
-  if (is.null(group) && add_ellipse) {
-    cli::cli_abort("Can't add ellipse to scatter plot without group.")
-  }
-  p <- .glyvis_plot(df, x, y, group, ...) |>
-    tidyplots::add_data_points(size = point_size, alpha = alpha)
-  if (add_ellipse) {
-    p <- tidyplots::add_ellipse(p, linewidth = 0.4, show.legend = FALSE)
-  }
-  .glyvis_labels(p, label_col, label)
-}
-
 .glyvis_top <- function(df, score, top_n) {
   if (is.null(top_n)) {
     return(df)
@@ -113,25 +74,6 @@
     ,
     drop = FALSE
   ]
-}
-
-.glyvis_loadings <- function(
-  df,
-  x,
-  y,
-  label_col = NULL,
-  label = FALSE,
-  top_n = NULL,
-  ...
-) {
-  df <- .glyvis_top(df, df[[x]]^2 + df[[y]]^2, top_n)
-  p <- .glyvis_plot(df, x, y, ...) |>
-    tidyplots::add(geom_segment(
-      aes(x = 0, y = 0, xend = .data[[x]], yend = .data[[y]]),
-      arrow = grid::arrow(length = grid::unit(1.5, "mm")),
-      linewidth = 0.4
-    ))
-  .glyvis_labels(p, label_col, label)
 }
 
 .glyvis_dotchart <- function(df, x, y, top_n = NULL, palette = NULL, ...) {
@@ -206,6 +148,7 @@
     log2fc_col,
     "neglog10p",
     "status",
+    shapes = FALSE,
     label_col = id_col,
     label = label,
     point_size = point_size,

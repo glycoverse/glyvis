@@ -198,7 +198,7 @@ glyvis_colors <- c(
   char_mm <- p$theme$legend.text$size / .pt * 0.57
   available <- max(8, floor((width - key_width - 3) / char_mm))
   widths <- key_width + 3 + nchar(labels, keepNA = FALSE) * char_mm
-  columns <- if (sum(widths) <= width) {
+  columns <- if (sum(widths) <= width + 8) {
     length(labels)
   } else {
     floor(width / max(widths))

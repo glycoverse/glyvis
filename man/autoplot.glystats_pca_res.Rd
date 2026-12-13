@@ -44,7 +44,9 @@ If not provided, this function will try "group".}
 
 \item{axes}{Integer vector selecting two distinct principal components.}
 
-\item{label}{Whether to label samples and loading arrows. Defaults to \code{FALSE}.}
+\item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
+or a character vector to label only specific IDs. Other points remain
+visible. Crowded labels can be omitted by ggrepel.}
 
 \item{add_ellipse}{Whether to add group ellipses to individual and biplot scores.}
 

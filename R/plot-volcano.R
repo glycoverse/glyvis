@@ -26,7 +26,9 @@
 #' @param p_cutoff The p-value cutoff. Defaults to 0.05.
 #' @param p_col The column name for p-value. Defaults to "p_adj".
 #'   Can also be "p_val" (raw p-values without multiple testing correction).
-#' @param label Whether to label variables. Defaults to `FALSE`.
+#' @param label Use `TRUE` to label points, `FALSE` (default) for no labels,
+#'   or a character vector to label only specific IDs. Other points remain
+#'   visible. Crowded labels can be omitted by ggrepel.
 #' @param point_size,alpha Point size and opacity.
 #' @inheritParams glyvis_plot_options
 #'

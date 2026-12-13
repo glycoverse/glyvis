@@ -36,7 +36,9 @@ In this case, you can specify the column name in the sample information tibble
 to be used for coloring.
 If not provided, this function will try "group".}
 
-\item{label}{Whether to label samples. Defaults to \code{FALSE}.}
+\item{label}{Use \code{TRUE} to label points, \code{FALSE} (default) for no labels,
+or a character vector to label only specific IDs. Other points remain
+visible. Crowded labels can be omitted by ggrepel.}
 
 \item{add_ellipse}{Whether to add group ellipses. Requires sample groups.}
 
